@@ -1,14 +1,84 @@
-\documentclass{article}
-\usepackage{graphicx} % Required for inserting images
+%% SIGMETRICS 2027 submission (published in POMACS if accepted).
+%% CFP (https://sigmetrics.org/sigmetrics2027/pages/cfp.html):
+%%   - acmart, single column acmsmall: \documentclass[acmsmall, screen, review]{acmart}
+%%     (`anonymous` added: double-anonymous review hides the author block)
+%%   - up to 20 pages of technical content (incl. tables and figures) + unlimited references
+%%   - appendix allowed, only to justify technical correctness; reviewers need not read it
+%%   - no changes to margins, spacing or font sizes
+%%   - extent of AI / LLM use must be disclosed in the Methods section
+%%   - if accepted: short reproducibility paragraph in the contributions part of the introduction
+%%   - Winter deadline: abstract Jan 4, 2027; paper Jan 11, 2027 (23:59 AoE)
+\documentclass[acmsmall, screen, review, anonymous]{acmart}
 
-\title{MAP_fitting}
-\author{scherzter }
-\date{December 2026}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xspace}
+
+\input{macros}
+
+%% Rights / metadata: placeholders until acceptance (POMACS fills these in)
+\setcopyright{none}
+\acmJournal{POMACS}
+\acmYear{2027}
+\acmVolume{11}
+\acmNumber{1}
+\acmArticle{1}
+\acmMonth{6}
 
 \begin{document}
 
+\title{Fitting Markovian Arrival Processes to Moments and Shape: % working title
+       Accurate, Fast, and Composable Traffic Models for Queueing Networks}
+
+%% Author block (hidden by the `anonymous` option during review)
+\author{Anonymous Author(s)}
+\affiliation{%
+  \institution{Institution}
+  \city{City}
+  \country{Country}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+%% CCS concepts and keywords (not required for submission; needed for the camera-ready version)
+\begin{CCSXML}
+<ccs2012>
+  <concept>
+    <concept_id>10002950.10003648.10003688.10003689</concept_id>
+    <concept_desc>Mathematics of computing~Queueing theory</concept_desc>
+    <concept_significance>500</concept_significance>
+  </concept>
+  <concept>
+    <concept_id>10002944.10011123.10011131</concept_id>
+    <concept_desc>General and reference~Performance</concept_desc>
+    <concept_significance>300</concept_significance>
+  </concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Mathematics of computing~Queueing theory}
+\ccsdesc[300]{General and reference~Performance}
+
+\keywords{Markovian arrival process, moment fitting, joint moments, phase-type distributions,
+          queueing networks, decomposition, traffic modeling}
+
 \maketitle
 
-\section{Introduction}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/method}
+\input{sections/accuracy}
+\input{sections/single_queue}
+\input{sections/networks}
+\input{sections/related_work}
+\input{sections/conclusion}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
 
 \end{document}
