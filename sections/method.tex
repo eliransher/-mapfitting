@@ -1,8 +1,110 @@
-\section{Method}\label{sec:method}
-\todo{Targets: $\E[X^{1..3}]$, 8 joint moments ($i,j\le 2$, lag $\le 2$), 20 PDF points.}
-\todo{Optimization: reparametrized MAP, GPU Adam with pruning, L-BFGS polish; seeding (nominated structures,
-regime screen, jitter); size escalation 25$\to$50$\to$100; success rule (moments $<1\%$, $\emd<0.01$).}
-\todo{Targets from a trace: KDE density, sample joint moments.}
+\section{Markovian arrival processes and the fitting method}\label{sec:method}
 
-\paragraph{Use of AI tools}
-\todo{Required by the CFP: disclose the extent of AI / LLM use.}
+\subsection{Markovian arrival processes}\label{sec:map}
+A Markovian arrival process (MAP)~\cite{neuts1979versatile} of order $n$ is a point process driven by a
+continuous-time Markov chain on the phases $\{1,\dots,n\}$. It is specified by two $n\times n$ matrices: $\Dz$
+holds the rates of the phase transitions that do not produce an arrival (off-diagonal entries non-negative,
+negative diagonal), and $\Do\ge 0$ holds the rates of the transitions that do. Their sum $D=\Dz+\Do$ is the
+generator of the phase process, so every row of $D$ sums to zero. We assume that $D$ is irreducible and that
+$\Dz$ is non-singular.
+
+Let $X_0,X_1,\dots$ be the inter-arrival times of the stationary process. With
+\begin{equation}
+  M = (-\Dz)^{-1}, \qquad P = M\Do ,
+\end{equation}
+$P$ is the transition matrix of the phase seen just after consecutive arrivals, and its stationary distribution
+$\pi$ ($\pi P=\pi$, $\pi\one=1$) is the phase distribution at an arrival epoch. Every inter-arrival time is
+phase-type distributed, $X_0\sim\mathrm{PH}(\pi,\Dz)$, with density $f(x)=\pi e^{\Dz x}\Do\one$ and moments
+\begin{equation}\label{eq:moments}
+  \E[X_0^i] = i!\,\pi M^i\one , \qquad i\ge 1 .
+\end{equation}
+Consecutive inter-arrival times are dependent through the phase. The lag-$k$ joint moments are
+\begin{equation}\label{eq:joint}
+  \E[X_0^i X_k^j] = i!\,j!\;\pi M^i P^k M^j \one , \qquad i,j\ge 1,\ k\ge 1 ,
+\end{equation}
+so the lag-$k$ autocorrelation is
+$\rho_k = (\E[X_0X_k]-\E[X_0]^2)/\mathrm{Var}(X_0)$, and we write
+\begin{equation}\label{eq:corrsum}
+  S(K)=\sum_{k=1}^{K}\rho_k
+\end{equation}
+for the cumulative correlation up to lag $K$. $S(K)$ governs the variability of the counting process over long
+windows, and hence the long-run behaviour of a queue fed by the process: the asymptotic index of dispersion of
+counts is $\scv\,(1+2S(\infty))$. \todo{cite (e.g.\ Gusella 1991; Heffes--Lucantoni 1986).}
+Equations~\eqref{eq:moments}--\eqref{eq:corrsum} involve only linear solves and matrix products, so they are cheap
+and differentiable in $(\Dz,\Do)$.
+
+\paragraph{The fitting problem.}
+Given target values for a set of statistics --- marginal moments, joint moments, values of the inter-arrival
+density at chosen points, and correlation sums $S(K)$ --- we look for a MAP of a given order $n$ whose statistics
+match them. The targets come either from a known process (Section~\ref{sec:accuracy}), or are estimated from a
+trace (Section~\ref{sec:single-queue}), or are the exact statistics of a departure process that we want to
+represent by a smaller MAP (Section~\ref{sec:networks}). Written in $(\Dz,\Do)$, this is a non-convex problem with
+sign and row-sum constraints. Section~\ref{sec:mapping} removes the constraints, and
+Section~\ref{sec:optimization} describes how the resulting unconstrained problem is solved.
+
+\subsection{A constraint-free parametrization of MAPs}\label{sec:mapping}
+\todo{PARTNER: the mapping from unconstrained parameters $\theta=(\lambda,A,B)$ to $(\Dz,\Do)$, extending the PH
+re-parametrization of [Sherzer et al., arXiv] to MAPs; proposition (every $\theta$ gives a valid MAP; which MAPs
+of order $n$ are reached).}
+\todo{For consistency with the code (alg.py, \texttt{make\_ds\_from\_params}): rates $\ell=\lambda^2$;
+$\Dz = \mathrm{diag}(\ell)\,[\,\mathrm{softmax}(A) - I - \mathrm{diag}(\mathrm{softmax}(A))\,]$ (row-wise softmax);
+$\Do = \mathrm{diag}\big(\ell\circ\mathrm{dg}(\mathrm{softmax}(A))\big)\,\mathrm{softmax}(B)$, where
+$\mathrm{dg}(\cdot)$ is the diagonal as a vector: the diagonal mass of $\mathrm{softmax}(A)$ is the share of phase
+$i$'s rate that ends with an arrival, and $\mathrm{softmax}(B)$ routes it.}
+
+\subsection{Optimization}\label{sec:optimization}
+Let $\theta$ denote the unconstrained parameters and $(\Dz(\theta),\Do(\theta))$ the MAP they define. For a set
+$\mathcal{T}$ of moment targets $m_t$ (marginal and joint) with weights $w_t$, and optionally density targets
+$f(x_p)$ and correlation-sum targets $S(K_q)$, we minimize
+\begin{equation}\label{eq:loss}
+  \mathcal{L}(\theta) \;=\; \frac{1}{|\mathcal{T}|}\sum_{t\in\mathcal{T}}
+      \left(w_t\,\frac{m_t(\theta)-m_t}{m_t}\right)^{\!2}
+  \;+\; \sum_{p} u_p\big(f_\theta(x_p)-f(x_p)\big)^2
+  \;+\; \sum_{q} v_q\big(S_\theta(K_q)-S(K_q)\big)^2 .
+\end{equation}
+Moments are compared in relative error, since their magnitudes span many orders. All terms are computed
+from~\eqref{eq:moments}--\eqref{eq:corrsum} with automatic differentiation, in double precision on a GPU.
+
+The loss is highly non-convex: MAPs with very different structures can have nearly the same low-order moments,
+and many target sets (strong negative correlation, high variability) are matched only in narrow regions of the
+parameter space. We therefore combine a large population of starts with a cheap first-order method, and finish
+the best candidates with a quasi-Newton method.
+
+\paragraph{Seeding.}
+The starting points are random MAPs drawn from structural families (Erlang and hyper-exponential mixtures,
+alternating and modulated structures, MMPP-like chains, \dots). The families are nominated from simple
+statistics of the targets: the SCV, the sign and size of $\rho_1,\rho_2,\rho_3$, and whether the correlation
+alternates in sign. Their rates and routing probabilities are perturbed randomly. Half of the starts keep the
+exact zeros of their family (very negative logits); in the other half these are lifted, so the optimizer can
+leave the family. When the targets are estimated from a trace, a short screening run first ranks the families
+and the most promising ones receive more starts.
+\todo{List the families in an appendix table; one sentence on the regime screen (regime\_screen.py).}
+
+\paragraph{Stage 1: Adam on a population.}
+All starts are optimized in parallel as one batched tensor: $2000$ replicas at $n\le 50$ and $700$ at $n=100$.
+We run Adam for $10^4$ epochs (learning rate $10^{-3}$, multiplied by $0.3$ at epochs $1000$, $4000$, $7000$ and
+$9000$). The population is pruned to the best $300$ replicas after $200$ epochs and to the best $100$ after $1000$
+epochs, so most of the GPU time is spent on promising candidates.
+
+\paragraph{Stage 2: quasi-Newton polish.}
+First-order methods stall in the ill-conditioned valleys of~\eqref{eq:loss}. The $10$ best replicas are therefore
+polished with L-BFGS (history $50$, strong-Wolfe line search), in rounds of at most $500$ iterations, until a round
+improves the best loss by less than $1\%$ (at most $20$ rounds).
+\todo{Quantify: largest core-moment error after Adam vs after L-BFGS on the 140 MAPs (exp\_batch10 records
+adam\_core and core\_max).}
+
+\paragraph{Size escalation and success.}
+We start at order $n=25$, which is enough for most targets. If the best fit misses the success criterion, the
+fit is repeated at $n=50$ and then at $n=100$. For exact targets, a fit succeeds when the core moments ---
+$\E[X^1],\dots,\E[X^5]$ and the joint moments with $i,j\le 2$ and lags $\le 2$ --- are within $1\%$, and all other
+targets are within $3\%$. Section~\ref{sec:single-queue} gives the corresponding rule for targets estimated
+from a trace.
+
+\paragraph{Implementation.}
+The method is implemented in PyTorch. All experiments ran on a single workstation with one NVIDIA RTX PRO 4000
+GPU and a 16-core AMD Threadripper PRO 9955WX CPU. Our method uses the GPU and one CPU core; the EM baselines
+use the CPU only.
+\todo{Fair-timing note: representative runs re-timed in isolation; how GPU and CPU hours are compared.}
+
+\paragraph{Use of AI tools.}
+\todo{Required by the CFP: disclose the extent of AI / LLM use (code, experiments, writing).}

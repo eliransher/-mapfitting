@@ -1,3 +1,108 @@
 \section{Fitting accuracy}\label{sec:accuracy}
-\todo{170 examples: 140 MAPs (14 correlated structures x 10), 10 Hawkes, 10 Cox (CIR intensity),
-10 semi-Markov with non-PH sojourns (stress test). Fitting accuracy is measured against the targets.}
+This section asks how well the method matches a given set of moments and joint moments, separately from the
+noise of estimating them from data. The targets are therefore the exact statistics of known processes. We compare
+the method with the two established moment-based MAP fitters, the KPC-Toolbox~\cite{casale2008kpc} and the two-step
+method of Buchholz and Kriege~\cite{buchholz2009heuristic}.
+
+\subsection{Test processes}\label{sec:dataset}
+\paragraph{MAPs.} We use $140$ MAPs: $10$ random instances from each of $14$ structures (alternating Erlang and
+hyper-exponential blocks, Erlang- and hyper-exponential telegraph processes, Erlang processes modulated by a slow
+environment, MMPPs with fast and slow switching, Coxian processes with alternating parameters, renewal-like PH
+processes with a modified successor, and dense random MAPs with positive or negative correlation).
+\todo{Table in the appendix: the 14 structures, how instances are drawn.}
+Their orders range from $5$ to $93$ (median $19$). Renewal processes are excluded: every instance has non-zero
+correlation.
+
+\paragraph{Categories.} The structures behave very differently, and several of them produce instances of
+different kinds. We therefore group the instances, by their own statistics, into three categories with thresholds
+fixed before any fitting:
+\begin{itemize}
+  \item \emph{Alternating} ($70$ instances): correlations alternate in sign with period two ($\rho_1<0$,
+        $\rho_2>0$, \dots). These processes are the hardest to fit, as only narrow parts of the parameter
+        space produce strong negative lag-one correlation.
+  \item \emph{Weak memory} ($37$): $|S(\infty)|<0.5$.
+  \item \emph{Long memory} ($29$): $S(\infty)\ge 1$; the correlation decays slowly and the index of
+        dispersion of counts reaches $10$--$870$.
+\end{itemize}
+Four instances fall between the last two groups ($0.5\le S(\infty)<1$) and are reported separately.
+\todo{Confirm the exact alternation rule used in structure\_stats (sign pattern over which lags).}
+
+\paragraph{Processes that are not MAPs.} To test the method when no MAP matches the targets exactly, we add
+$30$ processes outside the MAP class: $10$ Hawkes processes, $10$ Cox processes with a CIR intensity, and $10$
+semi-Markov processes whose sojourn times are not phase-type (log-normal, Weibull, uniform and non-integer
+gamma), two of which are heavy tailed (SCV $13.7$ and $31.9$). \todo{Check the families and parameters against make\_nonmap\_dataset.py /
+make\_cox\_dataset.py.} \todo{State how the targets were computed for each family (exact for semi-Markov, long simulation for Hawkes
+and Cox? the dataset stores moments\_se and n\_sim).}
+
+\subsection{Setup}
+\paragraph{Targets.} Our method is given $37$ targets: the marginal moments $\E[X^1],\dots,\E[X^{10}]$ and the
+$27$ joint moments $\E[X_0^iX_k^j]$ with $i,j\le 3$ and lags $k\le 3$. For the non-MAP processes only
+$\E[X^1],\dots,\E[X^7]$ are used ($34$ targets). The fits are scored on the $34$ targets common to both sets,
+with the success criterion of Section~\ref{sec:optimization}: core moments within $1\%$, others within $3\%$.
+
+\paragraph{Baselines.}
+\begin{itemize}
+  \item \emph{KPC-Toolbox}~\cite{casale2008kpc}, the official Python implementation. KPC composes small MAPs by
+        Kronecker products and fits the mean, SCV and third moment, a grid of autocorrelations and
+        bicorrelations. We give it the exact values of all the statistics it uses, on the lag grids it
+        would choose for a trace of $10^6$ samples, and run it with $2$ to $6$ composed MAPs (orders $4$ to $64$)
+        and with its own order selection (BIC). For each instance we report its best configuration.
+  \item \emph{Buchholz--Kriege} (BK)~\cite{buchholz2009heuristic}: the authors' tools. Momfit fits an acyclic PH of order
+        $25$ to the first $7$ or $10$ marginal moments; Jmomfit then fits the lag-one joint moments
+        $\E[X_0^iX_1^j]$, $i,j\le 3$, by a non-negative least-squares problem over $\Do$ with the marginal held fixed.
+        We report the better of the two moment orders.
+\end{itemize}
+
+\subsection{Results}
+Table~\ref{tab:accuracy} summarizes the results. Our method meets the success criterion on $130$ of the $140$
+MAPs, with a median largest core error of $0.1$--$0.2\%$ in every category. KPC and BK succeed on one and two
+instances, respectively. The difference is not only in the moments that the baselines are not given: on KPC's
+own information --- the first three moments and the lag-one to lag-three autocorrelations --- our fit is more
+accurate than KPC's on $139$ instances and more accurate than BK's on all $140$.
+
+\begin{table}[t]
+  \caption{Fitting exact targets: number of successful fits and the median, over instances, of the largest
+           relative error on the core moments (\%). KPC and BK: best configuration per instance.}
+  \label{tab:accuracy}
+  \centering\small
+  \begin{tabular}{lr rr rr rr}
+    \toprule
+    & & \multicolumn{2}{c}{\ours} & \multicolumn{2}{c}{BK} & \multicolumn{2}{c}{KPC} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+    Category & $N$ & succ. & core & succ. & core & succ. & core \\
+    \midrule
+    Alternating  & 70 & 60 & 0.20 & 0 & 1076 & 0 & 22274 \\
+    Weak memory  & 37 & 37 & 0.11 & 2 & 10.2 & 1 & 30.4 \\
+    Long memory  & 29 & 29 & 0.10 & 0 & 60.4 & 0 & 30.6 \\
+    Between      &  4 &  4 & 0.09 & 0 & 44.5 & 0 & 3.5 \\
+    \midrule
+    All MAPs     & 140 & 130 & & 2 & & 1 & \\
+    \midrule
+    Hawkes       & 10 & \todo{} & & \todo{} & & \todo{} & \\
+    Cox          & 10 & \todo{} & & \todo{} & & \todo{} & \\
+    Semi-Markov  & 10 & \todo{} & & \todo{} & & \todo{} & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The two baselines fail for different reasons. KPC matches the mean and SCV exactly, but its third moment is off by
+about $7\%$ and the higher moments drift further; on the alternating instances it returns a process with almost no
+correlation (for example $\E[X_0X_1]=1.0$ against the target $0.029$). BK matches the marginal moments exactly, by
+construction, but correlation can only be added on top of the fixed marginal PH, and the lag-one joint moments
+remain $15$--$20\%$ off even for a simple MMPP. Both limitations come from fitting the marginal and the
+correlation in separate steps; our method fits them jointly.
+
+\paragraph{Where our method fails.} All ten failures are alternating instances: seven
+Erlang--hyper-exponential telegraph processes, two alternating hyper-exponential processes and one alternating
+extreme process. These combine very high variability with strong negative correlation, and their exact
+representation needs phase rates up to $10^4$--$10^5$ times the mean rate. \todo{Check the rate-ratio claim on
+the failed instances.} Even so, the median largest core error over the alternating category is $0.2\%$.
+
+\paragraph{Model size and runtime.} Order $25$ suffices for $116$ of the $140$ MAPs (median $8.5$ minutes on the
+GPU); $8$ more succeed at order $50$ (median $22$ minutes) and $6$ at order $100$ (median $95$ minutes). KPC and
+BK take $0.5$--$10$ and $1$--$2$ minutes per configuration, respectively.
+
+\subsection{Correlation sums}\label{sec:acc-sk}
+\todo{PENDING (GPU queue): exact-target fits with S(K), K = 5, \dots, 200, for the 24 instances of
+Section~\ref{sec:single-queue} (11 done for instance 0 + 10 category instances queued). Report the error in
+S(K) per K, and the joint-moment accuracy with and without the S(K) terms.}
