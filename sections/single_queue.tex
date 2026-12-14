@@ -54,8 +54,12 @@ at $50$K it stopped $2$ of the $99$ completed \mapfit runs and $10$ runs that we
 and it changed the selected \mapfit model of one instance; no \spem run reached it.
 \todo{Category experiment: give the same counts once it finishes.}
 
-At $10^6$ samples the full EM searches are not affordable (we estimate $190$ CPU-days for \spem); there we run
-\spem once, with the configuration selected at $50$K, and run \mapfit's search only for the MMPP.
+At $10^6$ samples the full EM searches are not affordable (we estimate $190$ CPU-days for \spem). There we run
+each EM method once, with the configuration selected at $50$K. For \mapfit this is the cold run where the $50$K
+choice was a MAP of order $25$, since \mapfit's default of up to $2000$ iterations would take about $83$ hours per
+run, and an ER-HMM of order $10$ on the four instances where that was the $50$K choice.
+\todo{PENDING: ER-HMM(10) 1M runs (alternating extreme, alternating extreme hyper, random MAP, Erlang--hyper
+telegraph); the two instances with a 50K choice of order 50 (Erlang modulated, Erlang telegraph) use the cold run.}
 
 \subsection{Results}\label{sec:sq-results}
 Table~\ref{tab:sq} lists the per-instance errors and Table~\ref{tab:sq-summary} the medians and total runtimes.
@@ -95,7 +99,8 @@ within $25\%$ even at $10^6$ samples.
 
 \begin{table}[t]
   \caption{MAP/PH/1 summary: median error (\%) over the 13 instances (slow-switching MMPP excluded) and total
-           runtime (hours) over all 14. Times of \ours and the hybrid include the GPU fit. At $10^6$ samples
+           runtime (hours) over all 14; an EM run stopped by the 24-hour limit counts 24 hours. Times of \ours and the
+           hybrid include the GPU fit. At $10^6$ samples
            \spem is a single run with the configuration selected at $50$K.}
   \label{tab:sq-summary}
   \centering\small
@@ -106,8 +111,8 @@ within $25\%$ even at $10^6$ samples.
     Method & median err. & hours & median err. & hours \\
     \midrule
     \ours            & 4.44 & 48.5  & 1.86 & 54.3 \\
-    Hybrid           & \textbf{2.64} & \textbf{11.4} & 0.75 & 48.8 \\
-    Cold (one EM run)& 3.90 & 18.7  & 2.21 & 129.5 \\
+    Hybrid           & \textbf{2.64} & 35.7 & 0.75 & 73.3 \\
+    Cold (one EM run)& 3.90 & \textbf{18.7}  & 2.21 & 153.5 \\
     \spem            & 3.45 & 232.9 & \textbf{0.65} & 55.7 \\
     \mapfit          & 3.08 & 452.4 & -- & -- \\
     \bottomrule
@@ -115,9 +120,12 @@ within $25\%$ even at $10^6$ samples.
 \end{table}
 
 \paragraph{The hybrid gives full-search accuracy from one EM run.} At $50$K the hybrid has the lowest median
-error of all methods ($2.6\%$), below the full EM searches of \spem ($3.5\%$) and \mapfit ($3.1\%$), at about
-$5\%$ of the runtime of \spem's search ($11$ hours against $233$; \mapfit's search took $452$). At $10^6$ samples it is within $0.1$ points of a
-single \spem run ($0.75\%$ against $0.65\%$) at a similar cost.
+error of all methods ($2.6\%$), below the full EM searches of \spem ($3.5\%$) and \mapfit ($3.1\%$), at $15\%$ of the
+runtime of \spem's search ($36$ hours against $233$; \mapfit's search took $452$). Two thirds of the hybrid's time is
+the one instance on which its EM reached the $24$-hour limit. At $10^6$ samples the hybrid is slightly less accurate
+than a single \spem run ($0.75\%$ against $0.65\%$, better on $5$ of $12$ instances) and slower ($73$ hours against
+$56$, of which $24$ are again the stopped instance). The single \spem run, however, uses the configuration selected
+by the $50$K search; the hybrid needs no search.
 
 \paragraph{The starting point matters.} Hybrid and cold differ only in the start of EM. The hybrid is more
 accurate on $8$ of the $13$ instances at $10^6$ samples (median $0.75\%$ against $2.2\%$); the largest gaps are the
