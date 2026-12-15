@@ -1,2 +1,31 @@
 \section{Additional results}\label{app:additional}
 \todo{Appendix may only justify technical correctness (proofs, extra validation); reviewers need not read it.}
+
+\begin{table}[h]
+  \caption{MAP/PH/1 at $10^6$ samples (Section~\ref{sec:sq-long}): relative error of the mean queue length (\%),
+           averaged over 3 services $\times$ 3 utilizations. Each EM method is a single run with the configuration
+           selected at $50$K. ``--'': no EM block finished within 24 CPU-hours.}
+  \label{tab:sq-1m}
+  \centering\small
+  \begin{tabular}{l rrrr}
+    \toprule
+    Structure & \ours & Hybrid & Cold & \spem \\
+    \midrule
+    Alternating blocks          & 0.64 & 0.06 & 0.26 & 0.02 \\
+    Alternating extreme         & 0.28 & 0.72 & 0.25 & 0.32 \\
+    Alternating extreme hyper   & 0.10 & 0.22 & 0.07 & 0.05 \\
+    Coxian alternating          & 2.80 & 2.31 & 12.74 & 2.08 \\
+    Erlang--hyper telegraph     & 0.29 & -- & -- & 0.96 \\
+    Erlang modulated            & 1.90 & 1.65 & 2.23 & 0.47 \\
+    Erlang rate spread          & 13.99 & 3.56 & 2.75 & 5.19 \\
+    Erlang telegraph            & 0.21 & 0.33 & 4.28 & 0.42 \\
+    Hyper telegraph             & 1.86 & 2.61 & 2.18 & 1.98 \\
+    MMPP                        & 5.16 & 0.35 & 20.45 & 0.65 \\
+    Modified renewal PH         & 5.80 & 7.72 & 6.84 & 8.02 \\
+    Random MAP                  & 2.16 & 0.14 & 0.39 & 0.13 \\
+    Random MAP (negative)       & 1.07 & 0.78 & 2.13 & 1.13 \\
+    Slow-switching MMPP         & 71.5 & 28.4 & 40.4 & 25.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\todo{Add the \mapfit column at $10^6$ (cold run or ER-HMM(10), the $50$K choice) once scored.}
