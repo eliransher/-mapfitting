@@ -40,6 +40,12 @@ and Cox? the dataset stores moments\_se and n\_sim).}
 $27$ joint moments $\E[X_0^iX_k^j]$ with $i,j\le 3$ and lags $k\le 3$. For the non-MAP processes only
 $\E[X^1],\dots,\E[X^7]$ are used ($34$ targets). The fits are scored on the $34$ targets common to both sets,
 with the success criterion of Section~\ref{sec:optimization}: core moments within $1\%$, others within $3\%$.
+In the comparison with the baselines the targets are moments only: no density points and no correlation sums
+enter the loss \eqref{eq:loss}. This matches the input of the baselines, which fit moments and correlations but
+cannot fit a density. Correlation sums are added in Section~\ref{sec:acc-sk}, and density points when fitting from
+traces (Section~\ref{sec:single-queue}).
+\todo{Optional: a subsection on fitting the density together with the joint moments, which no baseline can do
+(November run: 79 of 92 examples; the remaining 48 of 140 need about 50 GPU-hours).}
 
 \paragraph{Baselines.}
 \begin{itemize}
