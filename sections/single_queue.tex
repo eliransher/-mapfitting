@@ -69,8 +69,9 @@ comes within $25\%$ even at $10^6$ samples.
 
 \begin{table}[t]
   \caption{MAP/PH/1 at $50$K samples: relative error of the mean queue length (\%), averaged over 3 services
-           $\times$ 3 utilizations. ``--'': no EM block finished within 24 CPU-hours. The $10^6$-sample results
-           are in Table~\ref{tab:sq-1m}.}
+           $\times$ 3 utilizations. ``--'': no EM block finished within 24 CPU-hours. ``$>10^6$'': the EM fits of the
+           slow-switching MMPP make some of the queues practically unstable, so the fitted mean queue length is
+           orders of magnitude too large. The $10^6$-sample results are in Table~\ref{tab:sq-1m}.}
   \label{tab:sq}
   \centering\small
   \begin{tabular}{l rrrrr}
@@ -90,7 +91,7 @@ comes within $25\%$ even at $10^6$ samples.
     Modified renewal PH         & 29.63 & 23.43 & 23.22 & 16.98 & 24.33 \\
     Random MAP                  & 1.74 & 1.11 & 0.93 & 0.95 & 0.54 \\
     Random MAP (negative)       & 1.18 & 0.70 & 1.33 & 0.65 & 0.84 \\
-    Slow-switching MMPP         & 76.6 & $\gg$ & $\gg$ & $\gg$ & $\gg$ \\
+    Slow-switching MMPP         & 76.6 & $>10^6$ & $>10^6$ & $>10^6$ & $>10^6$ \\
     \bottomrule
   \end{tabular}
 \end{table}
