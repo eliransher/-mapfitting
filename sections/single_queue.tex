@@ -24,11 +24,15 @@ report the relative error of the mean queue length, averaged over the $9$ queues
         $\E[X_0^iX_k^j]$ with $i,j\le 2$ and lags $k\le 3$; and the correlation sums $S(K)$,
         $K\in\{5,10,20,50,100,200\}$, which carry the correlation beyond lag $3$. Each joint moment and each $S(K)$
         is weighted by the inverse of its squared standard error, estimated by batch means, so that statistics the
-        trace determines poorly count less. A fit is accepted when the lag-one joint moments are within $0.2\%$,
-        the lag-two and lag-three ones within $0.8\%$, every $S(K)$ within two standard errors, and the earth
-        mover's distance between the fitted and the empirical distribution below $0.005$. Otherwise the order is
-        increased ($25, 50, 60, \dots, 100$); the search stops after two orders without improvement, and the
-        closest fit is reported. The same recipe is used at both trace lengths.
+        trace determines poorly count less. A fit is accepted when the joint moments, the correlation sums and the
+        earth mover's distance (EMD) between the fitted and the empirical distribution are all within tolerances
+        that depend on how precisely the trace determines them: at $50$K, lag-one joint moments within $0.5\%$,
+        lag-two and lag-three ones within $1\%$, every $S(K)$ within three standard errors and EMD below
+        $0.0075$; at $10^6$, lag-one joint moments within
+        $0.2\%$, lag-two and lag-three ones within $0.8\%$, every $S(K)$ within two standard errors and EMD below
+        $0.005$. Tighter tolerances at $50$K only make the search add states to fit sampling noise. Otherwise
+        the order is increased ($25, 50, 60, \dots, 100$); the search stops after two orders without improvement,
+        and the closest fit is reported. The targets, weights and search are the same at both trace lengths.
         \todo{PENDING: the 50K numbers below are still those of the older recipe without $S(K)$; the S(K) refit
         is queued (ours\_out\_corrsum, eval\_out\_corrsum50k).}
   \item \emph{\spem}~\cite{horvath2013fast}, EM for MAPs with Erlang branches. We run its full model search: two
