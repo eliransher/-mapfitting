@@ -1,8 +1,52 @@
 \section{Introduction}\label{sec:intro}
-\todo{Motivation: correlated arrivals, MAPs as the standard analytic model; trace EM vs moment-based fitting.}
+Arrivals to computer and communication systems are rarely renewal. Requests come in bursts, short and long
+inter-arrival times alternate, and the load of a queue fed by such a stream can be many times that predicted
+from the marginal distribution alone~\cite{heffes1986markov,gusella1991dispersion}. Markovian arrival processes
+(MAPs)~\cite{neuts1979versatile} are the standard analytic model of such streams: they can represent any marginal
+of phase type together with a wide range of correlation structures, and queues and networks fed by MAPs are solved
+exactly by matrix-analytic methods. Their use hinges on fitting: finding a MAP that represents a given arrival
+stream well enough for the queue it feeds.
+
+Two families of methods exist. Maximum likelihood by EM~\cite{ryden1996em,buchholz2003em,horvath2013fast,okamura2015mapfit}
+fits a MAP to a measured trace. It is accurate when the trace is long, but slow --- a full model search over orders
+and structures takes days of CPU time --- and it needs a trace: it cannot use statistics that are known exactly.
+Moment-matching methods~\cite{telek2007minimal,casale2008kpc,buchholz2009heuristic} construct a MAP from a few
+moments and correlations. They are fast but match only low-order statistics of small processes, and beyond order
+two their solutions are often not valid MAPs or miss the targets by a wide margin
+(Section~\ref{sec:accuracy}).
+
+Exact statistics are not a corner case. In a queueing network the departure process of a MAP/PH/1 queue is a MAP
+whose marginal moments, joint moments and correlations are computed exactly by matrix-analytic methods --- but whose
+size grows with the queue truncation and multiplies from station to station, so that exact analysis stops after one
+or two stations. Decomposition replaces each departure process by a simpler model, classically a renewal
+process~\cite{kuehn1979decomposition,whitt1983qna}, and loses the correlation that the next station reacts to.
+What is missing is a way to replace a large MAP by a small one that matches as much of its exact statistics as
+possible.
+
+We propose a fitting method that matches an arbitrary set of statistics with a MAP of a given order. The
+constraints of a MAP's matrices are removed by a parametrization under which every parameter vector is a valid
+MAP, extending~\cite{sherzer2025unconstrained} from phase-type distributions to MAPs, and the resulting non-convex
+problem is solved by a large population of gradient searches on a GPU, seeded from structural families chosen by the
+targets, and polished by a quasi-Newton method. The targets can be marginal moments, joint moments at any lags,
+points of the density and correlation sums, in any combination.
 
 \paragraph{Contributions}
-\todo{List contributions.}
+\begin{itemize}
+  \item A MAP fitting method for arbitrary sets of moments, joint moments, density points and correlation sums,
+        whose results are always valid MAPs (Section~\ref{sec:method}).
+  \item An evaluation on $140$ MAPs of $14$ structures and $30$ processes that are not MAPs: our fits match all
+        target moments within $1$--$3\%$ for $130$ of the MAPs and for all Hawkes and Cox processes, where the
+        KPC-Toolbox and the method of Buchholz and Kriege succeed on at most two (Section~\ref{sec:accuracy}).
+  \item A comparison with two EM tools for MAP/PH/1 queues fitted from traces: our fit alone is nearly as accurate
+        as their full model searches, and as the start of a single EM run it gives the lowest median error at
+        $2$--$3\%$ of their runtime (Section~\ref{sec:single-queue}).
+  \item A reduction of exact departure processes for the analysis of feedforward queueing networks. Replacing each
+        departure process by a $50$-phase MAP that matches its exact statistics keeps the model small and accurate
+        through tandem, chain and feedforward networks, and gives capacity decisions that meet their service
+        targets where renewal, low-order MAP and moment-matching approximations do not
+        (Section~\ref{sec:networks}).
+\end{itemize}
+Section~\ref{sec:related} reviews related work and Section~\ref{sec:conclusion} discusses limitations.
 
 \paragraph{Reproducibility}
 \todo{Short reproducibility paragraph (required if accepted): code, datasets, traces, scripts.}

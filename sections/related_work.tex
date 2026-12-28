@@ -1,2 +1,32 @@
 \section{Related work}\label{sec:related}
-\todo{MAP fitting (EM, moment matching, KPC), output/departure process approximations, decomposition (QNA).}
+\paragraph{MAP fitting by maximum likelihood.} EM algorithms fit MMPPs~\cite{ryden1996em} and general
+MAPs~\cite{buchholz2003em} to a trace of inter-arrival times. Each iteration is a forward--backward pass over the
+trace, so the cost grows with the trace length, the order and the fastest phase rate, and the likelihood has many
+local maxima, so practical tools repeat EM over many orders and structures. Special structures make the
+iterations far cheaper: \spem fits MAPs whose phases are organized in Erlang branches~\cite{horvath2013fast}, and
+\mapfit offers EM for general MAPs and for ER-HMMs~\cite{okamura2015mapfit}. These are the two EM baselines of
+Section~\ref{sec:single-queue}. EM needs a trace; it cannot use statistics that are known exactly, which is the
+situation of Section~\ref{sec:networks}.
+
+\paragraph{Moment matching.} Closed-form methods construct a MAP from a small set of moments and lag-one joint
+moments. The minimal representation of Telek and Horv\'ath~\cite{telek2007minimal} matches $2n-1$ marginal and $(n-1)^2$ joint
+moments with a matrix-exponential process, which is often not a valid MAP. These methods are implemented in
+BuTools~\cite{horvath2016butools}. The KPC-Toolbox~\cite{casale2008kpc,casale2010trace} composes small MAPs by
+Kronecker products, matching the first moments and autocorrelations at chosen lags, and Buchholz and
+Kriege~\cite{buchholz2009heuristic} fit an acyclic PH distribution to the marginal moments and then the transition
+probabilities to joint moments. Our method also matches moments, but by direct optimization over all valid MAPs of
+a given order; any set of moments, joint moments at any lags, density points and correlation sums can be targets,
+and every result is a valid MAP. It extends the unconstrained parametrization of PH distributions of
+\cite{sherzer2025unconstrained} to MAPs, i.e.\ to processes with correlated inter-arrival times. Sections~\ref{sec:accuracy} and~\ref{sec:networks} compare it with KPC,
+Buchholz--Kriege and BuTools.
+
+\paragraph{Departure processes and network decomposition.} Decomposition analyzes a network station by station,
+approximating each station's departure process and feeding it to the next. The classical methods use renewal
+approximations parametrized by two moments~\cite{kuehn1979decomposition,whitt1983qna}, which ignore the
+correlation of the departures. The departure process of a MAP/PH/1 queue is a MAP whose size grows with the
+truncation of the queue, and several authors reduce it to a small MAP: Heindl and Telek build small output models of
+MAP/PH/1(/K) queues from their busy-period structure~\cite{heindl2002output}, the ETAQA truncation keeps the exact departure process of
+the first few queue levels~\cite{heindl2004etaqa}, and Horv\'ath et al.\ propagate joint moments through networks of
+MAP/MAP/1 queues~\cite{horvath2010joint}. The LINE solver implements several of these
+methods~\cite{casale2020line}. Section~\ref{sec:networks} compares our reduction with renewal (QNA), MAP(2),
+ETAQA and truncated models, and with the moment-matching fitters above, all given the same exact statistics.

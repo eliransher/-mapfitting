@@ -4,31 +4,31 @@
 \begin{table}[h]
   \caption{MAP/PH/1 at $10^6$ samples (Section~\ref{sec:sq-long}): relative error of the mean queue length (\%),
            averaged over 3 services $\times$ 3 utilizations. Each EM method is a single run with the configuration
-           selected at $50$K. ``--'': no EM block finished within 24 CPU-hours.}
+           selected at $50$K: for \mapfit the cold run where that was a general MAP, and an ER-HMM of order $10$ on
+           the four instances where that was the $50$K choice. ``--'': no EM block finished within 24 CPU-hours.}
   \label{tab:sq-1m}
   \centering\small
-  \begin{tabular}{l rrrr}
+  \begin{tabular}{l rrrrr}
     \toprule
-    Structure & \ours & Hybrid & Cold & \spem \\
+    Structure & \ours & Hybrid & Cold & \spem & \mapfit \\
     \midrule
-    Alternating blocks          & 0.64 & 0.06 & 0.26 & 0.02 \\
-    Alternating extreme         & 0.28 & 0.72 & 0.25 & 0.32 \\
-    Alternating extreme hyper   & 0.10 & 0.22 & 0.07 & 0.05 \\
-    Coxian alternating          & 2.80 & 2.31 & 12.74 & 2.08 \\
-    Erlang--hyper telegraph     & 0.29 & -- & -- & 0.96 \\
-    Erlang modulated            & 1.90 & 1.65 & 2.23 & 0.47 \\
-    Erlang rate spread          & 13.99 & 3.56 & 2.75 & 5.19 \\
-    Erlang telegraph            & 0.21 & 0.33 & 4.28 & 0.42 \\
-    Hyper telegraph             & 1.86 & 2.61 & 2.18 & 1.98 \\
-    MMPP                        & 5.16 & 0.35 & 20.45 & 0.65 \\
-    Modified renewal PH         & 5.80 & 7.72 & 6.84 & 8.02 \\
-    Random MAP                  & 2.16 & 0.14 & 0.39 & 0.13 \\
-    Random MAP (negative)       & 1.07 & 0.78 & 2.13 & 1.13 \\
-    Slow-switching MMPP         & 71.5 & 28.4 & 40.4 & 25.2 \\
+    Alternating blocks          & 0.64 & 0.06 & 0.26 & 0.02 & 0.26 \\
+    Alternating extreme         & 0.28 & 0.72 & 0.25 & 0.32 & 0.25 \\
+    Alternating extreme hyper   & 0.10 & 0.22 & 0.07 & 0.05 & 0.10 \\
+    Coxian alternating          & 2.80 & 2.31 & 12.74 & 2.08 & 12.74 \\
+    Erlang--hyper telegraph     & 0.29 & -- & -- & 0.96 & 1.01 \\
+    Erlang modulated            & 1.90 & 1.65 & 2.23 & 0.47 & 2.23 \\
+    Erlang rate spread          & 13.99 & 3.56 & 2.75 & 5.19 & 2.75 \\
+    Erlang telegraph            & 0.21 & 0.33 & 4.28 & 0.42 & 4.28 \\
+    Hyper telegraph             & 1.86 & 2.61 & 2.18 & 1.98 & 2.18 \\
+    MMPP                        & 5.16 & 0.35 & 20.45 & 0.65 & 20.45 \\
+    Modified renewal PH         & 5.80 & 7.72 & 6.84 & 8.02 & 6.84 \\
+    Random MAP                  & 2.16 & 0.14 & 0.39 & 0.13 & 0.06 \\
+    Random MAP (negative)       & 1.07 & 0.78 & 2.13 & 1.13 & 2.13 \\
+    Slow-switching MMPP         & 71.5 & 28.4 & 40.4 & 25.2 & 40.4 \\
     \bottomrule
   \end{tabular}
 \end{table}
-\todo{Add the \mapfit column at $10^6$ (cold run or ER-HMM(10), the $50$K choice) once scored.}
 
 \begin{table}[h]
   \caption{Two-station tandem (Section~\ref{sec:net-tandem}), per case: arrival SCV, load, phases of the exact
@@ -57,6 +57,70 @@
     Mod.\ hyper-Erlang \#25 & 8.13 & 0.9 & 64{,}572 & \tmp{$-5.0$} & $-28.2$ & $-40.0$ & $-38.6$ & $-28.2$ & $+46.5$ & $-43.9$ \\
     Sparse PH \#25 & 10.02 & 0.7 & 20{,}988 & \tmp{$+0.2$} & $+26.5$ & $-20.7$ & $-18.7$ & $+11.5$ & $+97.8$ & $-48.5$ \\
     Sparse PH \#25 & 10.02 & 0.9 & 75{,}276 & \tmp{$+10.7$} & $-16.5$ & $-40.1$ & $-36.5$ & $-21.1$ & $+42.7$ & $-49.2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \caption{The $14$ MAP structures of Section~\ref{sec:dataset}: order, SCV and $\rho_1$ over the $10$ instances of
+           each structure, and the number of instances in each category (alternating / weak / long memory).}
+  \label{tab:structures}
+  \centering\scriptsize
+  \begin{tabular}{l p{5.6cm} r r r r}
+    \toprule
+    Structure & Construction & Order & SCV & $\rho_1$ & A/W/L \\
+    \midrule
+    Alternating blocks & Two PH blocks (sparse or Coxian); each arrival starts the other block & 5--55 & 1.27--21.6 & $-0.45$ -- $-0.00$ & 10/0/0 \\
+    Alternating extreme & Slow and fast Erlang blocks, strictly alternating & 5--81 & 0.92--1.9 & $-0.97$ -- $-0.50$ & 10/0/0 \\
+    Alternating extreme hyper & Slow and fast hyper-Erlang blocks, strictly alternating & 5--43 & 1.75--9.3 & $-0.57$ -- $-0.10$ & 10/0/0 \\
+    Coxian alternating & Two Coxian blocks with geometric phase skips, strictly alternating & 9--78 & 1.34--7.0 & $-0.42$ -- $-0.12$ & 10/0/0 \\
+    Erlang--hyper telegraph & Erlang block and hyper-exponential block, strictly alternating & 5--59 & 2.84--12.6 & $-0.32$ -- $-0.00$ & 10/0/0 \\
+    Erlang telegraph & Two Erlang chains with moderate rate ratio, strictly alternating & 5--87 & 0.11--1.3 & $-0.93$ -- $-0.10$ & 10/0/0 \\
+    Hyper telegraph & Fast and slow hyper-exponential blocks, strictly alternating & 5--93 & 3.21--17.3 & $-0.29$ -- $-0.00$ & 10/0/0 \\
+    Erlang modulated & Parallel Erlang chains; after an arrival the same chain restarts with high probability & 6--54 & 0.12--1.6 & $-0.16$ -- $0.47$ & 0/5/5 \\
+    Erlang rate spread & As Erlang modulated, with one rare and very slow chain & 6--72 & 1.89--16.3 & $0.41$ -- $0.87$ & 0/0/10 \\
+    MMPP & MMPP with a random generator structure & 7--80 & 1.47--20.8 & $0.05$ -- $0.35$ & 0/3/7 \\
+    Slow-switching MMPP & MMPP whose environment switches slowly relative to its arrival rates & 5--76 & 1.74--34.9 & $0.13$ -- $0.43$ & 0/1/9 \\
+    Modified renewal PH & PH renewal process whose restart phase depends on the exit phase & 5--70 & 0.36--19.6 & $0.00$ -- $0.34$ & 0/8/2 \\
+    Random MAP & Dense random MAP, weak positive correlation & 7--85 & 1.03--2.9 & $0.00$ -- $0.07$ & 0/10/0 \\
+    Random MAP (negative) & Dense random MAP, weak negative correlation & 5--56 & 1.52--4.0 & $-0.04$ -- $-0.02$ & 0/10/0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \caption{Nomination of seed families from the targets' $\rho_1,\rho_2,\rho_3$ and SCV. A target counts as
+           alternating if $|\rho_2/\rho_1+1|<0.2$ and $|\rho_3/\rho_1-1|<0.2$; the periodic families are then kept
+           if the target's SCV lies in the range each family can produce.}
+  \label{tab:nominate}
+  \centering\small
+  \begin{tabular}{l p{8.5cm}}
+    \toprule
+    Condition & Families \\
+    \midrule
+    always & dense random MAPs (positive and negative correlation), modified renewal PH \\
+    $|\rho_1|\le0.01$ & PH renewal families (Erlang if SCV $<1$; hyper-Erlang and sparse PH if SCV $\ge1$) \\
+    $\rho_1>0.01$ & MMPP, Erlang modulated, Erlang rate spread; slow-switching MMPP if $\rho_1>0.07$ \\
+    $-0.12<\rho_1<-0.01$ & Erlang modulated \\
+    $\rho_1<-0.01$, alternating & the seven alternating structures whose SCV range contains the target's \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \caption{Hybrid at $50$K: stopping threshold of the EM blocks (log-likelihood gain per sample over a block of
+           $10$ iterations) against the median error of the mean queue length and the median number of EM
+           iterations ($22$ instances; at most $300$ iterations).}
+  \label{tab:sq-stop}
+  \centering\small
+  \begin{tabular}{l rr}
+    \toprule
+    Threshold & median err.\ (\%) & median iterations \\
+    \midrule
+    our start, no EM & 4.68 & 0 \\
+    $10^{-4}$ & 3.06 & 65 \\
+    $3\cdot10^{-5}$ (used) & 2.92 & 110 \\
+    $10^{-5}$ & 2.94 & 230 \\
     \bottomrule
   \end{tabular}
 \end{table}

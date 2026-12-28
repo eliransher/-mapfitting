@@ -15,7 +15,9 @@ exactly as a quasi-birth-death process. We use three PH service distributions wi
 $0.5$, a general PH with SCV $1.5$ and a hyper-Erlang with SCV $4$) and scale each to utilizations
 $\rho\in\{0.5,0.7,0.9\}$, giving $9$ queues per instance. We compare against the same queue fed by the true MAP and
 report the relative error of the mean queue length, averaged over the $9$ queues.
-\todo{Also report TV of the queue-length distribution (appendix); utilization uses the true rate.}
+The utilization is computed with the true arrival rate. The total variation distance between the fitted and
+the true queue-length distributions ranks the methods the same way as the mean (median at $50$K: \mapfit $0.0097$,
+\ours $0.0105$, \spem $0.0106$); we report the mean error throughout.
 
 \paragraph{Methods.}
 \begin{itemize}
@@ -49,17 +51,18 @@ report the relative error of the mean queue length, averaged over the $9$ queues
 \end{itemize}
 \paragraph{Time limit.} Every EM run is limited to $24$ hours of wall-clock time. A run that reaches the limit
 yields no model; it is counted in the method's runtime with the full $24$ hours, and the method's search continues
-with its other runs. The limit applies to every run of every EM method, with the same rule, and it binds rarely:
-at $50$K it stopped $2$ of the $99$ completed \mapfit runs and $10$ runs that were still running after $76$ hours,
-and it changed the selected \mapfit model of one instance; no \spem run reached it.
-\todo{Give the same counts for the 24-instance experiment (the numbers above are for the first 14 instances).}
+with its other runs. The limit applies to every run of every EM method, with the same rule. Over the $24$
+instances at $50$K it stopped $18$ of the $188$ \mapfit runs ($16$ of them general MAPs of order $50$) and
+$4$ of the $658$ \spem runs; two further \mapfit runs took longer than $24$ hours before the limit was introduced
+and are counted with $24$ hours. On the $14$ first instances it changed the selected \mapfit model of one
+instance.
 
 At $10^6$ samples the full EM searches are not affordable (we estimate $190$ CPU-days for \spem). There we run
 each EM method once, with the configuration selected at $50$K. For \mapfit this is the cold run where the $50$K
 choice was a MAP of order $25$, since \mapfit's default of up to $2000$ iterations would take about $83$ hours per
 run, and an ER-HMM of order $10$ on the four instances where that was the $50$K choice.
-\todo{PENDING: ER-HMM(10) 1M runs (alternating extreme, alternating extreme hyper, random MAP, Erlang--hyper
-telegraph); the two instances with a 50K choice of order 50 (Erlang modulated, Erlang telegraph) use the cold run.}
+The two instances whose $50$K choice was a MAP of order $50$ (Erlang modulated, Erlang telegraph) also use the
+cold run.
 
 \subsection{Results at 50K samples}\label{sec:sq-results}
 Short traces are the common case in practice, and they are where the methods differ most. Table~\ref{tab:sq} lists
@@ -126,17 +129,15 @@ even at $10^6$ samples.
     \ours            & 3.72 & 60.1  & 1.86 & 54.3 \\
     Hybrid           & \textbf{2.92} & \textbf{14.7} & 0.75 & 73.3 \\
     Cold (one EM run)& -- & -- & 2.21 & 153.5 \\
-    \spem            & 3.45 & \tmp{441.6} & \textbf{0.65} & 55.7 \\
-    \mapfit          & 3.08 & \tmp{335.9} & -- & -- \\
+    \spem            & 3.45 & 537.6 & \textbf{0.65} & 55.7 \\
+    \mapfit          & 3.08 & 722.5 & 2.18 & 124.1 \\
     \bottomrule
   \end{tabular}
 \end{table}
-\todo{Check that the 50K EM hours of the 24-instance run count stopped runs as 24 h (final\_table.py rule);
-\mapfit at $10^6$ (cold runs + ER-HMM(10) on four instances) once scored.}
 
 \paragraph{The hybrid gives full-search accuracy from one EM run.} At $50$K the hybrid has the lowest median
 error ($2.9\%$), slightly below the full EM searches of \mapfit ($3.1\%$) and \spem ($3.5\%$), at a small fraction of
-their runtime ($15$ hours in total, against $336$ and $442$). It is more accurate than \spem on $13$ of the $22$
+their runtime ($15$ hours in total, against $723$ and $538$). It is more accurate than \spem on $13$ of the $22$
 instances on which both ran and than \mapfit on $9$.
 
 \paragraph{Our method alone.} Without EM our fits are, in the median, about as accurate as the EM searches
@@ -160,8 +161,9 @@ hybrid produced no result at either trace length, nor did the cold run at $10^6$
 accurate method on it ($5.4\%$ against $8$--$9\%$ at $50$K). Capping the start's rates at $300$ times the mean rate
 removes most of this cost elsewhere: at $10^6$ samples the hybrid's total EM time drops from $102$ to $44$ hours,
 while its median error moves from $0.65\%$ to $0.75\%$.
-\todo{Appendix: sensitivity to the stopping threshold ($10^{-4}$, $3\cdot10^{-5}$, $10^{-5}$) and the cap (100, 300,
-none).}
+The stopping threshold matters little (Table~\ref{tab:sq-stop} in the appendix): at $50$K a threshold of
+$10^{-4}$ halves the number of EM iterations and raises the median error from $2.9\%$ to $3.1\%$, and the last checkpoint of each
+run (up to $300$ iterations) gives the same $2.9\%$ as our threshold.
 
 \subsection{Results by category}\label{sec:sq-categories}
 \begin{table}[t]
@@ -192,7 +194,7 @@ With $10^6$ samples the estimation error that limits every method at $50$K shrin
 together (Table~\ref{tab:sq-summary}; per-instance results in Table~\ref{tab:sq-1m} of the appendix). The question
 here is whether the hybrid keeps up with EM when EM has plenty of data.
 
-It nearly does. The hybrid's median error is $0.75\%$, against $0.65\%$ for a single \spem run, and it is the more
+It nearly does. The hybrid's median error is $0.75\%$, against $0.65\%$ for a single \spem run and $2.2\%$ for a single \mapfit run, and it is the more
 accurate of the two on $5$ of $12$ instances. It is slower: $73$ hours against $56$, of which $24$ hours are the
 Erlang--hyper telegraph instance, where its EM reached the limit. The comparison favours \spem, however: its single
 run uses the configuration selected by its $50$K search ($233$ hours, not counted here), and a full search at $10^6$

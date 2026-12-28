@@ -29,7 +29,7 @@ $\rho_k = (\E[X_0X_k]-\E[X_0]^2)/\mathrm{Var}(X_0)$, and we further define:
 \end{equation}
 for the cumulative correlation up to lag $K$. $S(K)$ governs the variability of the counting process over long
 windows, and hence the long-run behaviour of a queue fed by the process: the asymptotic index of dispersion of
-counts is $\scv\,(1+2S(\infty))$. \todo{cite (e.g.\ Gusella 1991; Heffes--Lucantoni 1986).}
+counts is $\scv\,(1+2S(\infty))$~\cite{gusella1991dispersion,heffes1986markov}.
 Equations~\eqref{eq:moments}--\eqref{eq:corrsum} involve only matrix products and inversions, so they are cheap
 and differentiable in $(\Dz,\Do)$.
 
@@ -164,7 +164,13 @@ alternates in sign. Their rates and routing probabilities are perturbed randomly
 exact zeros of their family (very negative logits); in the other half these are lifted, so the optimizer can
 leave the family. When the targets are estimated from a trace, a short screening run first ranks the families
 and the most promising ones receive more starts.
-\todo{List the families in an appendix table; one sentence on the regime screen (regime\_screen.py).}
+The families are the $19$ generators of our test data (the $14$ correlated structures of
+Section~\ref{sec:dataset} and five PH renewal families), with freshly drawn parameters; no test instance is
+ever used as a seed. Table~\ref{tab:nominate} in the appendix gives the nomination rule. For the screening run we
+use a closed-form model: a two-regime semi-Markov MAP whose blocks are Erlang or two-phase hyper-exponential
+distributions. Its moments, joint moments and density are explicit, so a grid search over block types, orders
+and switching probabilities takes seconds on a CPU and yields additional starting points of the right
+correlation regime (strict alternation, damped negative, renewal-like or positive correlation).
 
 \paragraph{Stage 1: Adam on a population.}
 All starts are optimized in parallel as one batched tensor: $2000$ replicas at $n\le 50$ and $700$ at $n=100$.
@@ -176,8 +182,9 @@ epochs, so most of the GPU time is spent on promising candidates.
 First-order methods stall in the ill-conditioned valleys of~\eqref{eq:loss}. The $10$ best replicas are therefore
 polished with L-BFGS (history $50$, strong-Wolfe line search), in rounds of at most $500$ iterations, until a round
 improves the best loss by less than $1\%$ (at most $20$ rounds).
-\todo{Quantify: largest core-moment error after Adam vs after L-BFGS on the 140 MAPs (exp\_batch10 records
-adam\_core and core\_max).}
+On the $140$ MAPs of Section~\ref{sec:accuracy}, at the order finally used, the median largest core-moment
+error is $0.27\%$ after Adam and $0.12\%$ after L-BFGS, and the number of fits meeting the success criterion
+rises from $105$ to $130$. Adam takes about $80\%$ of the run time.
 
 \paragraph{Size escalation and success.}
 We start at order $n=25$, which is enough for most targets. If the best fit misses the success criterion, the

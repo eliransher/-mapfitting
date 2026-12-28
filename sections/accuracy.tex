@@ -9,7 +9,10 @@ method of Buchholz and Kriege~\cite{buchholz2009heuristic}.
 hyper-exponential blocks, Erlang- and hyper-exponential telegraph processes, Erlang processes modulated by a slow
 environment, MMPPs with fast and slow switching, Coxian processes with alternating parameters, renewal-like PH
 processes with a modified successor, and dense random MAPs with positive or negative correlation).
-\todo{Table in the appendix: the 14 structures, how instances are drawn.}
+Table~\ref{tab:structures} in the appendix describes the structures. Instances of a structure differ in order
+and in their randomly drawn rates and routing probabilities; within a structure they are accepted only if their
+SCV, $\rho_1$, skewness and kurtosis are far enough from those of the instances already accepted, so each
+structure covers a range of shapes.
 Their orders range from $5$ to $93$ (median $19$). Renewal processes are excluded: every instance has non-zero
 correlation.
 
@@ -17,23 +20,28 @@ correlation.
 different kinds. We therefore group the instances, by their own statistics, into three categories with thresholds
 fixed before any fitting:
 \begin{itemize}
-  \item \emph{Alternating} ($70$ instances): correlations alternate in sign with period two ($\rho_1<0$,
-        $\rho_2>0$, \dots). These processes are the hardest to fit, as only narrow parts of the parameter
+  \item \emph{Alternating} ($70$ instances): the phase at successive arrivals moves between two groups of
+        phases, so the embedded chain $P$ has the eigenvalue $-1$, and $\rho_1<0$; the correlations then
+        alternate in sign ($\rho_1<0$, $\rho_2>0$, \dots). These processes are the hardest to fit, as only narrow parts of the parameter
         space produce strong negative lag-one correlation.
   \item \emph{Weak memory} ($37$): $|S(\infty)|<0.5$.
   \item \emph{Long memory} ($33$): $S(\infty)\ge 0.5$; the correlation decays slowly and the index of
         dispersion of counts is $2.6$--$1100$.
 \end{itemize}
 The categories have different sizes because $7$ of the $14$ structures are alternating; we report every
-category separately, so a small category is not dominated by a large one.
-\todo{Confirm the exact alternation rule used in structure\_stats (sign pattern over which lags).}
+category separately, so a small category is not dominated by a large one. A negative $\rho_1$ alone does not
+make an instance alternating: ten weak-memory instances have $\rho_1<0<\rho_2$ but no eigenvalue $-1$.
 
 \paragraph{Processes that are not MAPs.} To test the method when no MAP matches the targets exactly, we add
 $30$ processes outside the MAP class: $10$ Hawkes processes, $10$ Cox processes with a CIR intensity, and $10$
 semi-Markov processes whose sojourn times are not phase-type (log-normal, Weibull, uniform and non-integer
-gamma), two of which are heavy tailed (SCV $13.7$ and $31.9$). \todo{Check the families and parameters against make\_nonmap\_dataset.py /
-make\_cox\_dataset.py.} \todo{State how the targets were computed for each family (exact for semi-Markov, long simulation for Hawkes
-and Cox? the dataset stores moments\_se and n\_sim).}
+gamma, and near-deterministic laws), two of which are heavy tailed (SCV $13.7$ and $31.9$). The Hawkes
+kernels are mixtures of exponential and Erlang-2 densities with branching ratios $0.3$--$0.8$; the Cox
+intensities are a single CIR process or the sum of a fast and a slow one. The targets of the semi-Markov
+processes are exact. For the Cox processes the marginal moments are exact (the intensity is affine, so the
+inter-arrival survival function has a closed form) and the joint moments come from a simulation of
+$2\cdot10^7$ inter-arrival times; for the Hawkes processes all targets come from a simulation of the same length.
+The largest relative standard error of a simulated target is $1.4\%$.
 
 \subsection{Setup}
 \paragraph{Targets.} Our method is given $37$ targets: the marginal moments $\E[X^1],\dots,\E[X^{10}]$ and the
@@ -110,8 +118,8 @@ $10^6$-sample simulations, since their exact values are not available.
 \paragraph{Where our method fails.} All ten failures are alternating instances: seven
 Erlang--hyper-exponential telegraph processes, two alternating hyper-exponential processes and one alternating
 extreme process. These combine very high variability with strong negative correlation, and their exact
-representation needs phase rates up to $10^4$--$10^5$ times the mean rate. \todo{Check the rate-ratio claim on
-the failed instances.} Even so, the median largest core error over the alternating category is $0.2\%$.
+representation needs very fast phases: in the true MAPs of the failed instances the fastest phase rate is
+$350$ to $83{,}000$ times the mean arrival rate (median $38$ over the instances that succeed). Even so, the median largest core error over the alternating category is $0.2\%$.
 
 \paragraph{Model size and runtime.} Order $25$ suffices for $116$ of the $140$ MAPs (median $8.5$ minutes on the
 GPU); $8$ more succeed at order $50$ (median $22$ minutes) and $6$ at order $100$ (median $95$ minutes). KPC and
@@ -128,6 +136,6 @@ With exact targets the queue is reproduced almost exactly: the median error over
 it is below $0.2\%$ on every alternating and every weak-memory instance except one ($2.8\%$). The long-memory
 instances are harder, with errors from $0.1\%$ to $6.8\%$ (median $1.7\%$), and $2.7\%$ for the slow-switching MMPP,
 whose index of dispersion is $870$. For comparison, the same recipe applied to sample statistics from a $50$K trace
-has a median queue error of $3.3\%$ (Section~\ref{sec:single-queue}): most of the error there is the estimation
+has a median queue error of $3.7\%$ (Section~\ref{sec:single-queue}): most of the error there is the estimation
 error of the targets, not the fit. For the MMPP, for example, the exact-target fit is within $1.0\%$, whereas the
 $50$K trace estimates $S(200)=2.1$ against the true $3.1$ and the trace-based fit is off by $49\%$.
