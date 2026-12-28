@@ -2,18 +2,18 @@
 
 \subsection{Markovian arrival processes}\label{sec:map}
 A Markovian arrival process (MAP)~\cite{neuts1979versatile} of order $n$ is a point process driven by a
-continuous-time Markov chain on the phases $\{1,\dots,n\}$. It is specified by two $n\times n$ matrices: $\Dz$
+continuous-time Markov chain on the phases $\{1,\dots,n\}$, where some transitions trigger an arrival and some don't. It is specified by two $n\times n$ matrices: $\Dz$
 holds the rates of the phase transitions that do not produce an arrival (off-diagonal entries non-negative,
 negative diagonal), and $\Do\ge 0$ holds the rates of the transitions that do. Their sum $D=\Dz+\Do$ is the
 generator of the phase process, so every row of $D$ sums to zero. We assume that $D$ is irreducible and that
 $\Dz$ is non-singular.
 
-Let $X_0,X_1,\dots$ be the inter-arrival times of the stationary process. With
+Let $X_0,X_1,\dots$ be the inter-arrival times of the stationary process. With:
 \begin{equation}
   M = (-\Dz)^{-1}, \qquad P = M\Do ,
 \end{equation}
 $P$ is the transition matrix of the phase seen just after consecutive arrivals, and its stationary distribution
-$\pi$ ($\pi P=\pi$, $\pi\one=1$) is the phase distribution at an arrival epoch. Every inter-arrival time is
+$\pi$ (that is, obeying: $\pi P=\pi$, $\pi\one=1$) is the phase distribution upon arrival. Every inter-arrival time is
 phase-type distributed, $X_0\sim\mathrm{PH}(\pi,\Dz)$, with density $f(x)=\pi e^{\Dz x}\Do\one$ and moments
 \begin{equation}\label{eq:moments}
   \E[X_0^i] = i!\,\pi M^i\one , \qquad i\ge 1 .
@@ -23,14 +23,14 @@ Consecutive inter-arrival times are dependent through the phase. The lag-$k$ joi
   \E[X_0^i X_k^j] = i!\,j!\;\pi M^i P^k M^j \one , \qquad i,j\ge 1,\ k\ge 1 ,
 \end{equation}
 so the lag-$k$ autocorrelation is
-$\rho_k = (\E[X_0X_k]-\E[X_0]^2)/\mathrm{Var}(X_0)$, and we write
+$\rho_k = (\E[X_0X_k]-\E[X_0]^2)/\mathrm{Var}(X_0)$, and we further define:
 \begin{equation}\label{eq:corrsum}
   S(K)=\sum_{k=1}^{K}\rho_k
 \end{equation}
 for the cumulative correlation up to lag $K$. $S(K)$ governs the variability of the counting process over long
 windows, and hence the long-run behaviour of a queue fed by the process: the asymptotic index of dispersion of
 counts is $\scv\,(1+2S(\infty))$. \todo{cite (e.g.\ Gusella 1991; Heffes--Lucantoni 1986).}
-Equations~\eqref{eq:moments}--\eqref{eq:corrsum} involve only linear solves and matrix products, so they are cheap
+Equations~\eqref{eq:moments}--\eqref{eq:corrsum} involve only matrix products and inversions, so they are cheap
 and differentiable in $(\Dz,\Do)$.
 
 \paragraph{The fitting problem.}
@@ -39,18 +39,104 @@ density at chosen points, and correlation sums $S(K)$ --- we look for a MAP of a
 match them. The targets come either from a known process (Section~\ref{sec:accuracy}), or are estimated from a
 trace (Section~\ref{sec:single-queue}), or are the exact statistics of a departure process that we want to
 represent by a smaller MAP (Section~\ref{sec:networks}). Written in $(\Dz,\Do)$, this is a non-convex problem with
-sign and row-sum constraints. Section~\ref{sec:mapping} removes the constraints, and
+sign, row-sum, and matrix rank constraints. Section~\ref{sec:mapping} prsents a re-parametrization of the problem that effectively removes the constraints, and
 Section~\ref{sec:optimization} describes how the resulting unconstrained problem is solved.
 
 \subsection{A constraint-free parametrization of MAPs}\label{sec:mapping}
-\todo{PARTNER: the mapping from unconstrained parameters $\theta=(\lambda,A,B)$ to $(\Dz,\Do)$, extending the PH
-re-parametrization of [Sherzer et al., arXiv] to MAPs; proposition (every $\theta$ gives a valid MAP; which MAPs
-of order $n$ are reached).}
-\todo{For consistency with the code (alg.py, \texttt{make\_ds\_from\_params}): rates $\ell=\lambda^2$;
-$\Dz = \mathrm{diag}(\ell)\,[\,\mathrm{softmax}(A) - I - \mathrm{diag}(\mathrm{softmax}(A))\,]$ (row-wise softmax);
-$\Do = \mathrm{diag}\big(\ell\circ\mathrm{dg}(\mathrm{softmax}(A))\big)\,\mathrm{softmax}(B)$, where
-$\mathrm{dg}(\cdot)$ is the diagonal as a vector: the diagonal mass of $\mathrm{softmax}(A)$ is the share of phase
-$i$'s rate that ends with an arrival, and $\mathrm{softmax}(B)$ routes it.}
+
+\HeziComment{We can decide later if to uset he upper-scrite 0, 1 for the D0, D1 params of use different letters.}
+
+A MAP of order $n$ is characterized by the pair $(\boldsymbol{D}_0,\boldsymbol{D}_1)$, where $\boldsymbol{D}_0$ contains the transition rates between phases without an arrival, and $\boldsymbol{D}_1$ contains the transition rates accompanied by an arrival:
+\begin{equation}
+\boldsymbol{D}_0=\begin{bmatrix}
+D^{(0)}_{11} & D^{(0)}_{12} & \cdots & D^{(0)}_{1n}\\
+D^{(0)}_{21} & D^{(0)}_{22} & \cdots & D^{(0)}_{2n}\\
+\vdots & \vdots & \ddots & \vdots\\
+D^{(0)}_{n1} & D^{(0)}_{n2} & \cdots & D^{(0)}_{nn}
+\end{bmatrix},\quad
+\boldsymbol{D}_1=\begin{bmatrix}
+D^{(1)}_{11} & D^{(1)}_{12} & \cdots & D^{(1)}_{1n}\\
+D^{(1)}_{21} & D^{(1)}_{22} & \cdots & D^{(1)}_{2n}\\
+\vdots & \vdots & \ddots & \vdots\\
+D^{(1)}_{n1} & D^{(1)}_{n2} & \cdots & D^{(1)}_{nn}
+\end{bmatrix},
+\label{eq:map_markovian}
+\end{equation}
+where $\forall i,j\neq i: D^{(0)}_{ij}\geq 0$, $\forall i,j: D^{(1)}_{ij}\geq 0$, $\forall i: \sum_j \big(D^{(0)}_{ij}+D^{(1)}_{ij}\big)=0$, and $\boldsymbol{D}_0$ is non-singular. In order to be conductive to gradient-based optimization, following the work of \cite{sherzer2025unconstrained} we suggest a re-parametrization for the family of MAPs of size $n$ in an unconstrained parameter space, with a differentiable mapping onto the Markovian form of Eq.~\eqref{eq:map_markovian} that inherently enforces the constraints, so that every point in the new space maps to a valid MAP, and almost all valid MAPs are obtained from some point in the new space. The proposed parametrization is as follows:
+\begin{equation}
+\boldsymbol{\lambda}^T=\begin{bmatrix}\lambda_1\\ \lambda_2\\ \vdots\\ \lambda_n\end{bmatrix},\quad
+\boldsymbol{Z}^{(0)}=\begin{bmatrix}
+Z^{(0)}_{11} & Z^{(0)}_{12} & \cdots & Z^{(0)}_{1n}\\
+Z^{(0)}_{21} & Z^{(0)}_{22} & \cdots & Z^{(0)}_{2n}\\
+\vdots & \vdots & \ddots & \vdots\\
+Z^{(0)}_{n1} & Z^{(0)}_{n2} & \cdots & Z^{(0)}_{nn}
+\end{bmatrix},\quad
+\boldsymbol{Z}^{(1)}=\begin{bmatrix}
+Z^{(1)}_{11} & Z^{(1)}_{12} & \cdots & Z^{(1)}_{1n}\\
+Z^{(1)}_{21} & Z^{(1)}_{22} & \cdots & Z^{(1)}_{2n}\\
+\vdots & \vdots & \ddots & \vdots\\
+Z^{(1)}_{n1} & Z^{(1)}_{n2} & \cdots & Z^{(1)}_{nn}
+\end{bmatrix},
+\label{eq:map_params}
+\end{equation}
+with $\boldsymbol{\lambda}\in(\mathbb{R}\setminus\{0\})^n$, $\boldsymbol{Z}^{(0)}\in\mathbb{R}^{n^2}$, $\boldsymbol{Z}^{(1)}\in\mathbb{R}^{n^2}$.
+
+\begin{proposition}
+The image of $(\mathbb{R}\setminus\{0\})^n\times\mathbb{R}^{n^2}\times\mathbb{R}^{n^2}$ under the following differentiable transformation $\pi$ is the interior of the set of valid MAPs of size $n$ in the Markovian representation (as specified in Eq.~\eqref{eq:map_markovian}):
+\begin{equation}
+\begin{aligned}
+\pi_{D_0}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}) &= \mathrm{diag}(\boldsymbol{\lambda}^2)\cdot\Big[softmax(\boldsymbol{Z}^{(0)})-\big(\boldsymbol{I}_n+softmax(\boldsymbol{Z}^{(0)})\circ\boldsymbol{I}_n\big)\Big],\\
+\pi_{D_1}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}) &= \mathrm{diag}(\boldsymbol{\lambda}^2)\cdot\mathrm{diag}\Big(\big[softmax(\boldsymbol{Z}^{(0)})\circ\boldsymbol{I}_n\big]\mathbf{1}_n\Big)\cdot softmax(\boldsymbol{Z}^{(1)}),
+\end{aligned}
+\label{eq:map_mapping}
+\end{equation}
+where $\mathrm{diag}(\boldsymbol{\lambda}^2)$ is a diagonal matrix whose $i$-th diagonal element is $\lambda_i^2$, $softmax$ is the vector normalization $softmax(\boldsymbol{v})_i=e^{v_i}/\sum_j e^{v_j}$ applied to matrices per row, $\boldsymbol{I}_n$ is the order-$n$ unit matrix, $\circ$ is the elementwise matrix multiplication operator, and $\mathbf{1}_n$ is a column vector of ones of size $n$.
+\end{proposition}
+
+Denoting $\boldsymbol{S}^{(0)}=softmax(\boldsymbol{Z}^{(0)})$ and $\boldsymbol{S}^{(1)}=softmax(\boldsymbol{Z}^{(1)})$, the mapping \eqref{eq:map_mapping} reads element-wise:
+\begin{equation}
+D^{(0)}_{ij}=\lambda_i^2 S^{(0)}_{ij}\ \ (i\neq j),\qquad
+D^{(0)}_{ii}=-\lambda_i^2,\qquad
+D^{(1)}_{ij}=\lambda_i^2 S^{(0)}_{ii} S^{(1)}_{ij}.
+\label{eq:map_elementwise}
+\end{equation}
+That is, $\pi_{D_0}$ coincides with the PH mapping $\pi_T$ of \cite{sherzer2025unconstrained}, and the PH exit rate of phase $i$, $\lambda_i^2 S^{(0)}_{ii}$, is naturally also the total arrival rate from phase $i$. The second softmax, $\boldsymbol{S}^{(1)}$, distributes this rate among the phases entered upon an arrival.
+
+\begin{proof}
+\emph{Validity.} Since the rows of $\boldsymbol{S}^{(1)}$ sum to one, $\pi_{D_1}\mathbf{1}_n=\boldsymbol{b}=-\pi_{D_0}\mathbf{1}_n$, and hence $(\boldsymbol{D}_0+\boldsymbol{D}_1)\mathbf{1}_n=\mathbf{0}$. By the positivity of the softmax, all off-diagonal entries of $\boldsymbol{D}_0$ and all entries of $\boldsymbol{D}_1$ are strictly positive. Moreover, $|D^{(0)}_{ii}|=\lambda_i^2>\lambda_i^2\big(1-S^{(0)}_{ii}\big)=\sum_{j\neq i}D^{(0)}_{ij}$, so $\boldsymbol{D}_0$ is strictly diagonally dominant and therefore non-singular by the Gershgorin Circle Theorem.
+
+\emph{Surjectivity.} Let $(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a valid MAP with strictly positive off-diagonal entries of $\boldsymbol{D}_0$ and strictly positive entries of $\boldsymbol{D}_1$. Set $\lambda_i=\sqrt{-D^{(0)}_{ii}}$, $S^{(0)}_{ij}=D^{(0)}_{ij}/\lambda_i^2$ for $j\neq i$, $S^{(0)}_{ii}=\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i/\lambda_i^2$, and $S^{(1)}_{ij}=D^{(1)}_{ij}/\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i$. Every row of $\boldsymbol{S}^{(0)}$ and $\boldsymbol{S}^{(1)}$ is a strictly positive probability vector, and therefore $Z^{(0)}_{ij}=\log S^{(0)}_{ij}$, $Z^{(1)}_{ij}=\log S^{(1)}_{ij}$ form a pre-image under $\pi$.
+\end{proof}
+
+As in the PH case, the restriction of the re-parametrization to map onto the interior is a technicality induced by the positivity of the softmax function, and has no implications for numerical computability. Note that, unlike the PH case, no initial probability vector is parametrized: the stationary phase distribution at arrival epochs
+
+\HeziComment{Need to re-do this next bit until 3.2}
+
+, $\boldsymbol{p}$, is determined by $(\boldsymbol{D}_0,\boldsymbol{D}_1)$ through
+\begin{equation}
+\boldsymbol{p}=\frac{\boldsymbol{\pi}_q\boldsymbol{D}_1}{\boldsymbol{\pi}_q\boldsymbol{D}_1\mathbf{1}_n},\qquad \boldsymbol{\pi}_q(\boldsymbol{D}_0+\boldsymbol{D}_1)=\mathbf{0},\ \ \boldsymbol{\pi}_q\mathbf{1}_n=1,
+\label{eq:map_pi}
+\end{equation}
+or equivalently, $\boldsymbol{p}\boldsymbol{P}=\boldsymbol{p}$ with $\boldsymbol{P}=(-\boldsymbol{D}_0)^{-1}\boldsymbol{D}_1$.
+
+\begin{corollary}
+Let $g(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a differentiable scalar function of the Markovian MAP parameters, then:
+\[
+g_\pi(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})=g\big(\pi_{D_0}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}),\pi_{D_1}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})\big)
+\]
+is a differentiable function of the parameters $\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}$. Consequently, local extremum points of any such function $g$ can be found using GD in the space of the new parametrization, and converted back to the Markovian parameter space using the mapping $\pi$. In particular, this holds for the stationary inter-arrival PDF and CDF, marginal moments, joint moments, and autocorrelations:
+\begin{equation}
+\begin{aligned}
+f(x)&=\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\boldsymbol{D}_1\mathbf{1}_n, &
+F(x)&=1-\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\mathbf{1}_n,\\
+\mathbb{E}[X^i]&=i!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\mathbf{1}_n, &
+\mathbb{E}[X_0^iX_\ell^j]&=i!\,j!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\boldsymbol{P}^{\ell}(-\boldsymbol{D}_0)^{-j}\mathbf{1}_n,\\
+\rho_\ell&=\frac{\mathbb{E}[X_0X_\ell]-\mathbb{E}[X]^2}{\mathbb{E}[X^2]-\mathbb{E}[X]^2}. & &
+\end{aligned}
+\label{eq:map_stats}
+\end{equation}
+\end{corollary}
+
 
 \subsection{Optimization}\label{sec:optimization}
 Let $\theta$ denote the unconstrained parameters and $(\Dz(\theta),\Do(\theta))$ the MAP they define. For a set
