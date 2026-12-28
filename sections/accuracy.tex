@@ -84,9 +84,9 @@ accurate than KPC's on $139$ instances and more accurate than BK's on all $140$.
     \midrule
     All MAPs     & 140 & 130 & & 2 & & 1 & \\
     \midrule
-    Hawkes       & 10 & \todo{} & & \todo{} & & \todo{} & \\
-    Cox          & 10 & \todo{} & & \todo{} & & \todo{} & \\
-    Semi-Markov  & 10 & \todo{} & & \todo{} & & \todo{} & \\
+    Hawkes       & 10 & 10 & 0.20 & 0 & 41.7 & 0 & 6.0 \\
+    Cox          & 10 & 10 & 0.20 & 0 & 23.3 & 0 & 6.0 \\
+    Semi-Markov  & 10 & 3  & 3.35 & 0 & 80.5 & 0 & 99.7 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -97,6 +97,15 @@ correlation (for example $\E[X_0X_1]=1.0$ against the target $0.029$). BK matche
 construction, but correlation can only be added on top of the fixed marginal PH, and the lag-one joint moments
 remain $15$--$20\%$ off even for a simple MMPP. Both limitations come from fitting the marginal and the
 correlation in separate steps; our method fits them jointly.
+
+\paragraph{Processes that are not MAPs.} On the Hawkes and Cox processes our fit meets the criterion in all $20$
+cases (median largest core error $0.2\%$), while neither baseline succeeds on any. The semi-Markov processes are the
+stress test: three of the ten meet the criterion. The failures are the processes whose sojourn times are far from
+phase type: the two heavy-tailed log-normal ones (SCV $13.7$ and $31.9$, largest core error $67\%$ and $98\%$), two
+that mix bursty log-normal with near-deterministic or regular gamma sojourns ($12$--$16\%$), and three with
+near-deterministic, uniform or mixed sojourn laws ($1.2$--$3.8\%$), all at order $100$. The baselines fail there too,
+by much more (median largest core error $80\%$ and $100\%$). KPC's inputs for the Hawkes and Cox processes are computed from
+$10^6$-sample simulations, since their exact values are not available.
 
 \paragraph{Where our method fails.} All ten failures are alternating instances: seven
 Erlang--hyper-exponential telegraph processes, two alternating hyper-exponential processes and one alternating
@@ -109,6 +118,16 @@ GPU); $8$ more succeed at order $50$ (median $22$ minutes) and $6$ at order $100
 BK take $0.5$--$10$ and $1$--$2$ minutes per configuration, respectively.
 
 \subsection{Correlation sums}\label{sec:acc-sk}
-\todo{PENDING (GPU queue): exact-target fits with S(K), K = 5, \dots, 200, for the 24 instances of
-Section~\ref{sec:single-queue} (11 done for instance 0 + 10 category instances queued). Report the error in
-S(K) per K, and the joint-moment accuracy with and without the S(K) terms.}
+Joint moments up to lag three say little about how the correlation of a long-memory process decays. For the queue
+this decay matters: the mean queue length at high load is governed by the index of dispersion of counts, i.e.\ by
+$S(\infty)$. We therefore add to the targets the correlation sums $S(K)$, $K\in\{5,10,20,50,100,200\}$, and repeat
+the exact-target fit for the $24$ instances used in Section~\ref{sec:single-queue}. The fits are scored on the
+MAP/PH/1 queues of that section (the relative error of the mean queue length averaged over nine queues).
+
+With exact targets the queue is reproduced almost exactly: the median error over the $24$ instances is $0.08\%$, and
+it is below $0.2\%$ on every alternating and every weak-memory instance except one ($2.8\%$). The long-memory
+instances are harder, with errors from $0.1\%$ to $6.8\%$ (median $1.7\%$), and $2.7\%$ for the slow-switching MMPP,
+whose index of dispersion is $870$. For comparison, the same recipe applied to sample statistics from a $50$K trace
+has a median queue error of $3.3\%$ (Section~\ref{sec:single-queue}): most of the error there is the estimation
+error of the targets, not the fit. For the MMPP, for example, the exact-target fit is within $1.0\%$, whereas the
+$50$K trace estimates $S(200)=2.1$ against the true $3.1$ and the trace-based fit is off by $49\%$.

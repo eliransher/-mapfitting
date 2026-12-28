@@ -1,6 +1,297 @@
-\section{Feedforward networks by decomposition}\label{sec:networks}
-\subsection{Tandem}
-\todo{MAP/PH/1 $\to$ $\cdot$/PH/1, $\rho\in\{0.7,0.9\}$; exact departure statistics, compact MAP refit;
-competitors via simulation; reduction baselines (BK Jmomfit, QNA); truth by long simulation.}
-\subsection{Five-station network with merge and split}
-\todo{Two external streams, merge, Bernoulli split $p/1-p$; service times from traces; optimal $p$.}
+\section{Queueing networks: reducing exact departure processes}\label{sec:networks}
+\tmpnote{Numbers in blue are provisional. Our reductions in Sections~\ref{sec:net-tandem}--\ref{sec:net-ff} are
+being refitted with the extended targets described below (GPU run started 2026-12-28); until then the blue values
+are those of the base targets, except the three hardest tandem cases, which were already refitted. The text will be
+revised if a conclusion changes.}
+
+In a feedforward network every operation on MAPs has an exact matrix-analytic counterpart: the departure process of
+a MAP/PH/1 queue is a MAP, a merge is a superposition (Kronecker sum) and a Bernoulli split is a thinning. Each
+operation, however, multiplies the number of phases. The departure process of a MAP/PH/1 queue with an $m$-phase
+arrival process and a $k$-phase service law has $m+Lmk$ phases when the queue is truncated at $L$ levels, and
+$L$ grows quickly with the load: for the tandem inputs below it has $625$ to $75{,}276$ phases at the first
+station, and feeding it to a second station multiplies the size again. Exact analysis therefore stops after one or
+two stations.
+
+Our method offers a way out that uses the exact information rather than discarding it. Each large exact MAP is
+replaced by a MAP of fixed order $n$ that matches its exact statistics, so the model size stays at $n$ at every
+station. Unlike Section~\ref{sec:single-queue}, there is no trace here: the targets are computed exactly, and the
+only question is how well a small MAP can stand in for a large one. This is the setting in which our method has
+no counterpart. EM needs a sample path; KPC and the method of Buchholz and Kriege use a few moments and
+correlations; ours fits the exact density, joint moments and correlation sums together.
+
+\subsection{Reduction and baselines}\label{sec:net-setup}
+\paragraph{Exact statistics.} For the departure process of a MAP/PH/1 queue we compute, without building its
+matrices, by row recursions on the level structure: the marginal moments $\E[X^i]$, $i\le7$; the joint moments
+$\E[X_0^iX_k^j]$ for $i,j\le3$ at lags $k\le3$ and $\E[X_0X_k]$ at lags $4$--$10$; the inter-departure density at
+$20$ points (the inter-departure time is phase type); and the correlation sums $S(K)$, $K\in\{5,10,20,50,100,200\}$,
+together with $S(\infty)$, which follows in closed form from the conservation of the asymptotic index of dispersion
+of counts: the departures have the same limiting IDC as the arrivals, so $S(\infty)=(\mathrm{IDC}_a/c_d^2-1)/2$, where
+$c_d^2$ is the SCV of an inter-departure time. These are $68$ exact targets. For the network of
+Section~\ref{sec:net-ff} we compute them also for a queue fed by the superposition of two MAPs.
+\paragraph{Extended targets.} On the three hardest tandem cases the base targets leave errors of $14$--$19\%$
+downstream although the fits come close to them, because the fitted MAPs overshoot the correlation between lags
+$200$ and $2000$. We therefore add $S(500)$, $S(1000)$, $S(2000)$ and the joint moments $\E[X_0^iX_k^j]$, $i,j\le3$,
+at lags $4$--$10$ ($124$ targets). This reduces the three errors from $19.4\%$, $-19.3\%$ and $13.6\%$ to $-5.0\%$,
+$10.7\%$ and $0.2\%$, at the cost of about $2.3$ instead of $1.4$ GPU-hours per order-$50$ fit, and it is the recipe
+we use throughout this section. \tmpnote{full refit of the tandem, chain and feedforward experiments with the
+extended targets is running.}
+\paragraph{Reduction.} We fit an order-$50$ MAP to the targets with the loss of Section~\ref{sec:optimization}.
+A fit is accepted when the marginal moments are within $0.2\%$ (orders $1$--$4$) or $1\%$ (orders $5$--$7$), the
+lag-one joint moments within $0.2\%$, the other joint moments within $0.8\%$, the density's EMD below $0.005$ and
+every $S(K)$ within $3\%$ (or $0.01$). The rule is reported, not enforced: the fit is used either way.
+\paragraph{Baselines.} Every baseline receives the same exact statistics as our method.
+\begin{itemize}
+  \item \emph{Poisson} and the \emph{two-moment renewal} approximation of QNA~\cite{whitt1983qna} (mean and SCV
+        of an inter-departure time, matched by a mixed Erlang or a balanced $H_2$).
+  \item \emph{Renewal with the exact marginal}: the exact inter-departure PH, with the correlation dropped.
+  \item \emph{MAP(2)} matched to $\E[X],\E[X^2],\E[X^3]$ and $\E[X_0X_1]$, in the spirit of the two-phase
+        output models of Heindl and Telek~\cite{heindl2002output}.
+  \item \emph{ETAQA}~\cite{heindl2004etaqa}: the exact departure MAP with the levels $\ge n$ aggregated, which
+        preserves the marginal exactly and the correlation up to about lag $n$. We implemented it from the
+        published MATLAB code of the LINE solver (its Python port does not return a valid process). We report it
+        at the number of phases of our fit and at $n=8$.
+  \item \emph{Truncated departure MAP}: the departure process of the MAP/PH/1/$L$ queue, with $L$ chosen to match
+        the size of our fit.
+  \item \emph{Joint-moment fitting}: Buchholz--Kriege~\cite{buchholz2009heuristic} at order $25$ (the first $7$
+        moments and the lag-one joint moments); KPC-Toolbox~\cite{casale2008kpc} (moments, autocorrelations and
+        bicovariances on its own lag grid) with its own order selection; and BuTools' closed-form moment
+        matching~\cite{horvath2016butools} from three moments and $\rho_1$. BuTools' exact order-$4$ constructions
+        from seven moments and either the lag-one joint moments or $\rho_1,\dots,\rho_5$ returned no valid MAP in
+        any of the $16$ tandem cases (complex eigenvalues), so they are not reported.
+\end{itemize}
+We do not include EM. EM fits a sample path; using it here would mean simulating the large exact process and
+discarding its exact statistics. EM is compared where a trace is the natural input: in
+Section~\ref{sec:single-queue} and in the data-driven tandem of Section~\ref{sec:net-data}.
+\paragraph{Truth.} The tandems are simulated with $400$ independent streams of $10^5$ customers each, and the
+feedforward network with $200$; the standard error of a simulated mean queue length is about $0.15\%$. Sizing
+decisions use $100$ streams with common random numbers across loads and per-stream standard errors.
+
+\subsection{Two-station tandem}\label{sec:net-tandem}
+\paragraph{Setup.} Eight renewal PH arrival processes with $5$ to $20$ phases and SCV from $0.08$ to $10$ feed a
+tandem of two Erlang-$2$ stations with equal loads $\rho\in\{0.7,0.9\}$ ($16$ cases). Renewal arrivals make the
+point most cleanly: all the correlation of the departures is created by the first queue, yet the classical inputs
+for the second station (Poisson, two-moment renewal) are renewal processes. The exact departure MAP has $625$ to
+$75{,}276$ phases.
+
+\begin{table}[t]
+  \caption{Two-station tandem (16 cases): error of the mean queue length at station 2 (\%), median and largest
+           absolute value over the cases, and the number of phases of the model of the station-2 input.
+           \tmp{Blue: base targets, with the three hardest cases refitted with the extended targets.}}
+  \label{tab:net-tandem}
+  \centering\small
+  \begin{tabular}{l r r r}
+    \toprule
+    Model of the departure process & median & largest & phases \\
+    \midrule
+    \ours (order $25$--$50$)                 & \tmp{1.4} & \tmp{10.7} & 25--50 \\
+    Two-moment renewal (QNA)                 & 8.0  & 28.2 & 2--3 \\
+    BuTools (3 moments $+\rho_1$)            & 9.9  & 28.2 & 4--30 \\
+    Buchholz--Kriege (order 25)              & 13.7 & 38.6 & 25 \\
+    Renewal, exact marginal                  & 13.8 & 40.2 & 7--22 \\
+    MAP(2)                                   & 15.7 & 37.4 & 2 \\
+    KPC (own order)                          & 33.3 & 97.8 & 2--128 \\
+    Poisson                                  & 44.4 & 78.5 & 1 \\
+    Truncated departure MAP                  & 75.9 & 98.0 & 18--49 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:net-tandem} summarizes the station-2 errors (per case in
+Table~\ref{tab:net-tandem-cases} of the appendix). Our reduction is within $4\%$ in \tmp{$14$} of the $16$ cases and
+has a median error of \tmp{$1.4\%$}; every model that ignores the correlation is off by $8$--$44\%$ in the median and
+by $28$--$79\%$ in the worst case. The joint-moment methods behave like renewal models: they match the lag-one
+information they are given, but not the correlation over many lags to which the second queue responds, and they fail
+on the same cases (high-variability arrivals at $\rho=0.9$). Truncating the exact departure MAP to the size of our
+fit fails at heavy load, because much of the queue's mass lies above the truncation level. The hardest cases are the
+two arrival processes with SCV $8$ and $10$ at $\rho=0.9$, whose departures still have $S(\infty)\approx2$; with the
+extended targets their errors are $-5.0\%$ and $10.7\%$.
+
+\paragraph{Sizing a station.} Queue lengths are a means; the decision they support is how much capacity a station
+needs. For each case we ask for the slowest server at station 2 that meets a target ---
+$\Pr(N>k)\le5\%$ for $k\in\{5,10,20\}$, or $\E[N]\le m$ for $m\in\{2,5\}$ --- and compare each model's choice with
+the true one, found by simulating station 2 on a grid of $35$ loads. The capacity error is the relative difference
+between the true and the chosen service rate: a positive error over-provisions, a negative one violates the target.
+Table~\ref{tab:net-sizing} reports its distribution and how far the chosen capacity misses the target in reality.
+
+\begin{table}[t]
+  \caption{Sizing station 2 of the tandem ($16$ cases $\times$ $5$ targets): absolute capacity error (\%),
+           share of decisions whose true metric exceeds the target by more than $10\%$, and the largest such excess.
+           \tmp{Blue: provisional (base targets).}}
+  \label{tab:net-sizing}
+  \centering\small
+  \begin{tabular}{l rr rr}
+    \toprule
+    & \multicolumn{2}{c}{capacity error} & \multicolumn{2}{c}{target missed} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Model & median & 90th pct. & by $>10\%$ & largest \\
+    \midrule
+    \ours                         & \tmp{0.3} & \tmp{1.2}  & \tmp{7.5\%}  & \tmp{$+38\%$} \\
+    ETAQA, $n=8$ (90--360 phases) & 0.4 & 1.6  & 10.7\% & $+104\%$ \\
+    BuTools (3 moments $+\rho_1$) & 1.4 & 7.5  & 17.5\% & $+92\%$ \\
+    Two-moment renewal (QNA)      & 2.0 & 8.8  & 23.8\% & $+199\%$ \\
+    Buchholz--Kriege              & 2.0 & 4.9  & 41.2\% & $+224\%$ \\
+    Renewal, exact marginal       & 2.0 & 5.2  & 46.2\% & $+234\%$ \\
+    ETAQA at our size             & 2.8 & 7.6  & 20.0\% & $+387\%$ \\
+    KPC (own order)               & 6.5 & 16.8 & 0\%    & $+5\%$ \\
+    Poisson                       & 6.7 & 16.0 & 30.0\% & $+860\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Our model comes closest to the true capacity and misses the target least often among the models that do not
+over-provision heavily. The models that ignore correlation under-provision on the high-variability inputs, where
+the departures are positively correlated: QNA and the renewal models promise $5\%$ overflow and deliver up to
+$15\%$. KPC rarely misses the target only because it over-provisions by $6.5\%$ in the median. With very tight
+confidence intervals a pass/fail count is misleading: by a two-standard-error test our choice is ``infeasible'' in
+\tmp{$30\%$} of the decisions, but by at most \tmp{$1.7\%$} of capacity (for example a true overflow of $5.3\%$ against
+$5\%$). We therefore report the capacity error together with the size of the miss.
+
+ETAQA with $n=8$ aggregated levels is nearly as accurate at a single station, with $2$ to $7$ times as many phases
+as our fit. Its weakness appears in longer chains.
+
+\subsection{Longer chains}\label{sec:net-chain}
+A reduced model is useful only if errors do not accumulate. We extend the tandem to four Erlang-$2$ stations with
+equal loads, for two arrival processes (Erlang renewal with SCV $0.2$ and a sparse PH renewal process with SCV
+$3.8$) at $\rho\in\{0.7,0.9\}$. Each model of station $s$'s departures is built from the same model of station $s$'s
+input, so every method runs its own chain.
+
+\begin{table}[t]
+  \caption{Four-station tandem: error of the mean queue length (\%) at stations 2 / 3 / 4. ``--'': not solved
+           ($5{,}000$--$6{,}000$ phases). \tmp{Blue: provisional (base targets).}}
+  \label{tab:net-chain}
+  \centering\scriptsize
+  \begin{tabular}{l l l l l}
+    \toprule
+    Model & Erlang, $\rho=0.7$ & Erlang, $\rho=0.9$ & sparse PH, $\rho=0.7$ & sparse PH, $\rho=0.9$ \\
+    \midrule
+    \ours (50 phases)        & \tmp{$-2.9$ / $-1.6$ / $-0.1$} & \tmp{$-1.7$ / $-1.9$ / $-0.5$} & \tmp{$+2.3$ / $-1.9$ / $-2.7$} & \tmp{$+1.9$ / $-4.6$ / $-5.0$} \\
+    ETAQA, $n=4$             & $+0.3$ / $+0.9$ / --          & $+13.6$ / $+22.6$ / --        & $-5.3$ / $-4.0$ / --         & $-11.9$ / $-5.6$ / -- \\
+    ETAQA, $n=1$             & $+14.0$ / $+22.3$ / $+26.0$   & $+46.1$ / $+50.7$ / $+50.2$   & $-15.6$ / $-9.0$ / $-5.5$    & $-18.7$ / $-7.4$ / $-1.6$ \\
+    BuTools                  & $+4.7$ / $+3.4$ / $+4.7$      & $+10.1$ / $+10.2$ / $+8.8$    & $+9.8$ / $-0.6$ / $-13.0$    & $-21.9$ / $-30.0$ / $-26.9$ \\
+    Buchholz--Kriege         & $+6.5$ / $+7.9$ / $+7.9$      & $+12.5$ / $+11.1$ / $+9.2$    & $-16.6$ / $-16.7$ / $-15.8$  & $-30.9$ / $-28.9$ / $-25.8$ \\
+    KPC (own order)          & $+29.1$ / $+18.2$ / $+42.1$   & $+15.8$ / $+13.0$ / $+10.5$   & $+26.2$ / $+23.2$ / $+20.5$  & $+28.2$ / $+21.4$ / $+14.5$ \\
+    QNA                      & $+5.8$ / $+8.0$ / $+8.9$      & $+12.7$ / $+11.5$ / $+9.6$    & $-6.0$ / $-9.5$ / $-14.8$    & $-27.4$ / $-32.2$ / $-29.3$ \\
+    Poisson                  & $+49.7$ / $+43.4$ / $+40.4$   & $+65.5$ / $+58.0$ / $+54.6$   & $-24.6$ / $-13.2$ / $-6.6$   & $-22.3$ / $-8.4$ / $-0.8$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Our error stays within \tmp{$5\%$} at every station (Table~\ref{tab:net-chain}) with $50$ phases throughout, while the
+renewal and joint-moment models are off by up to $30\%$, and QNA's error grows along the line in three of the four
+chains. ETAQA keeps its accuracy only by growing: each station multiplies its size by $2(n+1)$, from $50$ phases at
+station 2 to $500$ at station 3 and $5{,}000$ at station 4 for $n=4$, and even so its error grows from $13.6\%$ to
+$22.6\%$ in the Erlang chain at $\rho=0.9$; with $n=1$, which stays small, it is off by up to $51\%$. In the Erlang
+chain at $\rho=0.7$, ETAQA with $n=4$ is more accurate than our fit at stations 2 and 3 ($0.3\%$ and $0.9\%$ against
+\tmp{$2.9\%$ and $1.6\%$}), with $50$ and $500$ phases.
+
+\subsection{A feedforward network with merge and split}\label{sec:net-ff}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/feedforward_network.png}
+  \caption{The feedforward network. Two renewal streams (SCV $0.20$ and $3.78$, rate $1$ each) are served by
+           Erlang-$2$ stations S1 and S2 at load $\rho$, merge into S3 (Erlang-$2$, load $\rho$), and are split at
+           random with probability $p$ to S4 (Erlang-$2$) and S5 ($H_2$ with SCV $3$).}
+  \label{fig:ff}
+\end{figure}
+Figure~\ref{fig:ff} shows the network, at $\rho\in\{0.7,0.9\}$. The exact model of S3's input alone would have
+$3.2\cdot10^6$ phases at $\rho=0.7$ and $3.5\cdot10^7$ at $\rho=0.9$. Our pipeline reduces only departure
+processes: the departures of S1 and S2 are reduced; their superposition is kept exact and solved as S3's input;
+S3's departures --- computed exactly from that input, a departure process with up to about $10^6$ phases --- are
+reduced to order $50$; and the split to S4 and S5 is an exact thinning. To keep S3's exact statistics affordable
+the S1 and S2 reductions are of order $25$, so the superposition has $625$ phases.
+\tmpnote{the results below are from the base-target run, with a $1{,}250$-phase superposition (orders $50\times25$).}
+
+We also tried reducing the merged stream itself, so that the model size stays at $n$ after a merge. That reduction
+was poor (its fit missed the targets by $15$--$30$ times the tolerances) and caused a $48\%$ error in S3's mean queue
+length at $\rho=0.7$, where the exact superposition gives $-0.25\%$. Superposing exactly costs $n^2$ phases, which is
+affordable for one merge but not for many; reducing merged streams well is left for future work.
+
+\paragraph{Accuracy.} With the exact superposition S3's mean queue length is within \tmp{$0.3\%$} at both loads.
+Over splitting probabilities $p\in[0.2,0.8]$, the median error at S4 and S5 is \tmp{$0.2$--$1.5\%$} and the largest
+\tmp{$5.5\%$}, except one case at $\rho=0.9$ (\tmp{$17.7\%$} at S4 for the most extreme $p$, where S4's queue is short).
+
+\paragraph{Sizing.} Choosing $p$ to minimize $\E[N_4]+\E[N_5]$ does not separate the models: every model, Poisson
+included, picks the true optimum to within one grid step, because the objective is flat near its minimum and the
+models' errors shift the whole curve. We therefore size the stations, as for the tandem: the slowest S3, S4 or S5
+(with $p=0.5$) that meets $\Pr(N>k)\le5\%$ for three values of $k$ or $\E[N]\le m$ for two values of $m$, at both
+loads.
+
+\begin{table}[t]
+  \caption{Sizing in the feedforward network ($5$ targets $\times$ $2$ loads per station): median and largest absolute
+           capacity error (\%), number of the $10$ decisions whose true metric exceeds the target by more than two
+           simulation standard errors, and the largest relative excess. \tmp{Blue: provisional (base targets).}}
+  \label{tab:net-ff}
+  \centering\small
+  \begin{tabular}{l l rr rr}
+    \toprule
+    Station & Model & \multicolumn{2}{c}{capacity error} & missed & largest excess \\
+    \midrule
+    S3 & \ours                    & \tmp{0.2} & \tmp{0.5}  & \tmp{5} & \tmp{$+8\%$} \\
+       & QNA                      & 1.5 & 5.5  & 5  & $+94\%$ \\
+       & Renewal, exact marginal  & 2.1 & 4.8  & 7  & $+220\%$ \\
+       & Poisson                  & 2.9 & 10.9 & 3  & $+105\%$ \\
+    \midrule
+    S4 & \ours                    & \tmp{0.2} & \tmp{1.3}  & \tmp{1} & \tmp{$+4\%$} \\
+       & QNA                      & 0.8 & 3.4  & 7  & $+60\%$ \\
+       & Renewal, exact marginal  & 1.4 & 4.3  & 10 & $+83\%$ \\
+       & Poisson                  & 2.9 & 9.6  & 2  & $+28\%$ \\
+    \midrule
+    S5 & \ours                    & \tmp{0.1} & \tmp{0.4}  & \tmp{0} & \tmp{$+0.1\%$} \\
+       & QNA                      & 0.5 & 1.9  & 6  & $+12\%$ \\
+       & Renewal, exact marginal  & 1.0 & 2.6  & 10 & $+18\%$ \\
+       & Poisson                  & 1.7 & 5.1  & 2  & $+5\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:net-ff} shows the result. Our capacity is within \tmp{$0.5\%$} of the true one at S3 and S5 and
+within \tmp{$1.3\%$} at S4. The five S3 decisions flagged as misses are \tmp{$0.1$--$0.5\%$} too slow, with a true
+overflow of at most \tmp{$5.4\%$} against $5\%$. QNA and the exact-marginal renewal model miss the target at S4 and S5
+in $6$ to $10$ of the $10$ decisions, and at S3 by up to $1.9$ and $3.2$ times the promised value. Poisson
+over-provisions by up to $11\%$.
+
+\subsection{From data: fitting the input and reducing the departures}\label{sec:net-data}
+When only a trace of the external arrivals is available, the arrival MAP must first be fitted from data. We take
+four weak-memory instances of Section~\ref{sec:sq-categories} (Erlang modulated, MMPP, random MAP, modified renewal
+PH), use the MAPs fitted to their $50$K traces in Section~\ref{sec:single-queue} as the input of a two-station tandem
+at $\rho=0.9$, and reduce the first station's departures with our method in every case. The truth is the simulated
+tandem fed by the true MAP. The reductions in this experiment use the base targets.
+
+\begin{table}[t]
+  \caption{Tandem from a $50$K trace ($\rho=0.9$): error of the mean queue length at station 2 (\%) by the method
+           that fitted the arrival MAP; the departures are reduced by our method in every column. ``True'': the
+           true arrival MAP, for reference. QNA: two-moment renewal from the same departures (range over the
+           arrival fits).}
+  \label{tab:net-data}
+  \centering\small
+  \begin{tabular}{l rrrrr r}
+    \toprule
+    Instance & True & \ours & \spem & \mapfit & Hybrid & QNA \\
+    \midrule
+    Erlang modulated     & $+0.4$ & $-1.5$  & $-0.6$  & $-2.2$  & $-0.7$ & $+17$ to $+19$ \\
+    MMPP                 & $+0.3$ & $-31.9$ & $-17.3$ & $-17.6$ & $-5.5$ & $-32$ to $-39$ \\
+    Random MAP           & $-3.1$ & $-10.5$ & $-5.2$  & $-6.1$  & $-0.1$ & $-19$ to $-21$ \\
+    Modified renewal PH  & $+6.6$ & $+6.5$  & $+5.9$  & $+50.4$ & $-0.7$ & $-30$ \\
+    \midrule
+    Median absolute      & 1.8    & 8.5     & 5.6     & 11.9    & \textbf{0.7} & 25 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:net-data} shows that the best pipeline combines the two approaches: the hybrid of
+Section~\ref{sec:single-queue} (our fit refined by EM) for the trace, and our reduction for the departures. It is
+within $5.5\%$ in every case, with a median of $0.7\%$, while QNA from the same departures is off by $17$--$39\%$. The
+remaining error comes from the arrival fit, not from the reduction: with the true arrival MAP the error is at most
+$6.6\%$, and on the MMPP every fitted arrival process already misses the first station's mean queue length by
+$10$--$14\%$.
+
+\subsection{Cost}\label{sec:net-cost}
+Computing the exact departure statistics takes a median of $1$ second per tandem case (at most $7$); for S3 in the
+feedforward network, whose input has $1{,}250$ phases, it takes $0.4$--$1.9$ CPU-hours. A reduction takes a median of
+$110$ GPU-minutes with the base targets (orders $25$ and $50$) and about \tmp{$2.3$} hours with the extended targets.
+Once reduced, every downstream solve is exact and fast: $19$ ms per design point for a $50$-phase input. For a
+single small network, simulation is cheaper: sizing one station on $35$ loads took $30$ seconds of simulation, so the
+one-off fit pays off only after thousands of design evaluations. The case for the reduction is therefore not speed
+but accuracy at a small, fixed model size that stays bounded through the network: the exact model is out of reach
+after two stations, ETAQA grows by a factor $2(n+1)$ per station, and the fixed-size alternatives are off by
+$10$--$40\%$.

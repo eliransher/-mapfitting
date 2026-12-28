@@ -1,2 +1,39 @@
 \section{Discussion and conclusion}\label{sec:conclusion}
-\todo{Summary and limitations (non-PH shapes: semi-Markov stress test).}
+\todo{Summary paragraph (written last, with the introduction).}
+
+\paragraph{Where the method helps most.} The results separate three settings. When the targets are exact, our
+method matches moments, joint moments and correlation sums far more accurately than the moment-based baselines
+(Section~\ref{sec:accuracy}), and a queue fed by the fitted MAP is reproduced to within $0.1\%$ in the median
+(Section~\ref{sec:acc-sk}). In queueing networks this is the natural situation: the departure process of a
+MAP/PH/1 queue is known exactly but is too large to propagate, and replacing it by a small MAP that matches its
+exact statistics keeps the model accurate and of fixed size through the network (Section~\ref{sec:networks}). When
+the targets must be estimated from a trace, accuracy is limited by the estimation error; there our fit is most
+useful as the starting point of EM, which then reaches the accuracy of a full EM search at a fraction of its cost
+(Section~\ref{sec:single-queue}).
+
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \emph{Long-range dependence.} Every MAP has exponentially decaying correlation. Processes whose correlation
+        decays as a power law can be matched over a finite range of lags only, and the queue at high load depends
+        on the correlation beyond it. In the tandem the hardest cases are the inputs with the most persistent
+        correlation; among the trace experiments the long-memory instances are where all methods are least
+        accurate, and where our method alone is weakest because $50$K samples determine long-range correlation
+        sums poorly.
+  \item \emph{Real traces.} All experiments use synthetic processes, for which the truth is known. We screened the
+        Bellcore Ethernet traces~\cite{leland1994selfsimilar} and nine job-arrival logs of the Parallel Workloads
+        Archive~\cite{feitelson2014pwa} as candidates for a real-data experiment. Our fit to the Bellcore LAN trace
+        matches its autocorrelation over lags $1$ to $2000$ closely, but the trace is long-range dependent (Hurst
+        parameter about $0.85$; the correlation sum still grows at lag $2000$), and the trace-driven queue that
+        would serve as the reference is not stable: on five consecutive pieces of $10^5$ inter-arrival times the
+        simulated mean queue length at load $0.7$ ranges from $8$ to $75$. The job logs combine long memory with
+        daily cycles. None of them allows a fair ranking of methods, so we do not report one.
+  \item \emph{Model size after merges.} Our network pipeline reduces departure processes and keeps superpositions
+        exact, which squares the size of the model at every merge. Reducing a merged stream directly was
+        markedly less accurate (Section~\ref{sec:net-ff}); networks with many merges need a better reduction of
+        superpositions.
+  \item \emph{Cost.} A reduction takes one to two GPU-hours. For a single small network, simulation is cheaper; the
+        method pays off where exact, noise-free queue distributions are needed many times or where the network is
+        too large to simulate each design.
+  \item \emph{Distributions far from phase type.} Semi-Markov processes with heavy-tailed or near-deterministic
+        sojourn times are not matched to within our criterion, even at order $100$ (Section~\ref{sec:accuracy}).
+\end{itemize}

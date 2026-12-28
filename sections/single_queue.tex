@@ -5,10 +5,10 @@ two EM implementations, and with a hybrid in which our fit is the starting point
 the fitted MAP predicts the behaviour of a queue fed by the true process.
 
 \subsection{Setup}\label{sec:sq-setup}
-\paragraph{Traces.} For each of the $14$ structures of Section~\ref{sec:dataset} we take one instance and simulate
-a trace of $50{,}000$ inter-arrival times, and a second trace of $10^6$. \todo{Category extension: 24 instances
-(8 per category) at 50K --- PENDING, see Section~\ref{sec:sq-categories}.} No method sees the true MAP; it is used
-only to score the fits.
+\paragraph{Traces.} We use $24$ instances, $8$ from each category of Section~\ref{sec:dataset}: one instance of each
+of the $14$ structures, completed with $10$ further instances of the same structures so that every category has
+eight. For each we simulate a trace of $50{,}000$ inter-arrival times. For the $14$ first instances we also simulate
+a trace of $10^6$. No method sees the true MAP; it is used only to score the fits.
 
 \paragraph{Queue metrics.} Each fitted MAP is used as the arrival process of a MAP/PH/1 queue, which is solved
 exactly as a quasi-birth-death process. We use three PH service distributions with three phases (Coxian with SCV
@@ -33,8 +33,6 @@ report the relative error of the mean queue length, averaged over the $9$ queues
         $0.005$. Tighter tolerances at $50$K only make the search add states to fit sampling noise. Otherwise
         the order is increased ($25, 50, 60, \dots, 100$); the search stops after two orders without improvement,
         and the closest fit is reported. The targets, weights and search are the same at both trace lengths.
-        \todo{PENDING: the 50K numbers below are still those of the older recipe without $S(K)$; the S(K) refit
-        is queued (ours\_out\_corrsum, eval\_out\_corrsum50k).}
   \item \emph{\spem}~\cite{horvath2013fast}, EM for MAPs with Erlang branches. We run its full model search: two
         structures (specmap, hermap), orders $25$, $50$ and $100$, its progressive and incremental order search,
         $8$ random restarts, deterministic annealing and a final polish run. The fit with the highest likelihood is
@@ -46,8 +44,6 @@ report the relative error of the mean queue length, averaged over the $9$ queues
         EM runs in blocks of $10$ iterations and stops at the first block whose log-likelihood gain per sample is
         below $3\cdot10^{-5}$. Before EM, phase rates above $300$ times the trace's mean rate are capped at that
         value, because the cost of an EM iteration grows with the fastest rate.
-        \todo{The hybrid runs started from the older-recipe order-25 fits; rerun them from the S(K) fits
-        (about 11 CPU-hours at 50K) once those are in.}
   \item \emph{Cold.} The same EM run as the hybrid --- same order, blocks and stopping rule --- but from \mapfit's
         own initialization. Comparing hybrid and cold isolates the value of our starting point.
 \end{itemize}
@@ -56,7 +52,7 @@ yields no model; it is counted in the method's runtime with the full $24$ hours,
 with its other runs. The limit applies to every run of every EM method, with the same rule, and it binds rarely:
 at $50$K it stopped $2$ of the $99$ completed \mapfit runs and $10$ runs that were still running after $76$ hours,
 and it changed the selected \mapfit model of one instance; no \spem run reached it.
-\todo{Category experiment: give the same counts once it finishes.}
+\todo{Give the same counts for the 24-instance experiment (the numbers above are for the first 14 instances).}
 
 At $10^6$ samples the full EM searches are not affordable (we estimate $190$ CPU-days for \spem). There we run
 each EM method once, with the configuration selected at $50$K. For \mapfit this is the cold run where the $50$K
@@ -67,91 +63,129 @@ telegraph); the two instances with a 50K choice of order 50 (Erlang modulated, E
 
 \subsection{Results at 50K samples}\label{sec:sq-results}
 Short traces are the common case in practice, and they are where the methods differ most. Table~\ref{tab:sq} lists
-the per-instance errors at $50$K samples and Table~\ref{tab:sq-summary} the medians and total runtimes at both trace
-lengths. We leave out the slow-switching MMPP from the medians: its index of dispersion reaches $870$, and no method
-comes within $25\%$ even at $10^6$ samples.
+the per-instance errors at $50$K samples and Table~\ref{tab:sq-summary} the medians and total runtimes. We leave out
+the slow-switching MMPP from the medians: its index of dispersion reaches $870$, and no method comes within $25\%$
+even at $10^6$ samples.
 
 \begin{table}[t]
   \caption{MAP/PH/1 at $50$K samples: relative error of the mean queue length (\%), averaged over 3 services
-           $\times$ 3 utilizations. ``--'': no EM block finished within 24 CPU-hours. ``$>10^6$'': the EM fits of the
-           slow-switching MMPP make some of the queues practically unstable, so the fitted mean queue length is
-           orders of magnitude too large. The $10^6$-sample results are in Table~\ref{tab:sq-1m}.}
+           $\times$ 3 utilizations; best per row in bold. ``--'': no hybrid result (\mapfit's EM failed from our
+           start, which has phase rates up to $10^5$ times the mean rate). ``$>10^6$'': the EM fits of the
+           slow-switching MMPP make some of the queues practically unstable. The $10^6$-sample results are in
+           Table~\ref{tab:sq-1m}.}
   \label{tab:sq}
   \centering\small
-  \begin{tabular}{l rrrrr}
+  \begin{tabular}{l rrrr}
     \toprule
-    Structure & \ours & Hybrid & Cold & \spem & \mapfit \\
+    Instance & \ours & Hybrid & \spem & \mapfit \\
     \midrule
-    Alternating blocks          & 4.44 & 2.90 & 3.90 & 3.28 & 3.08 \\
-    Alternating extreme         & 0.21 & 0.81 & 0.29 & 0.32 & 0.55 \\
-    Alternating extreme hyper   & 4.77 & 7.01 & 6.40 & 6.86 & 6.36 \\
-    Coxian alternating          & 1.19 & 1.88 & 5.56 & 2.12 & 0.90 \\
-    Erlang--hyper telegraph     & 10.00 & -- & 9.84 & 9.28 & 8.01 \\
-    Erlang modulated            & 5.77 & 4.30 & 2.09 & 3.45 & 4.18 \\
-    Erlang rate spread          & 2.20 & 2.38 & 2.48 & 7.37 & 2.39 \\
-    Erlang telegraph            & 1.30 & 0.89 & 2.52 & 1.49 & 0.75 \\
-    Hyper telegraph             & 8.13 & 10.22 & 12.23 & 9.93 & 10.47 \\
-    MMPP                        & 59.22 & 37.97 & 39.54 & 36.08 & 36.41 \\
-    Modified renewal PH         & 29.63 & 23.43 & 23.22 & 16.98 & 24.33 \\
-    Random MAP                  & 1.74 & 1.11 & 0.93 & 0.95 & 0.54 \\
-    Random MAP (negative)       & 1.18 & 0.70 & 1.33 & 0.65 & 0.84 \\
-    Slow-switching MMPP         & 76.6 & $>10^6$ & $>10^6$ & $>10^6$ & $>10^6$ \\
+    \multicolumn{5}{l}{\emph{Alternating}} \\
+    Alternating blocks \#0 & \textbf{0.71} & 3.70 & 3.28 & 3.08 \\
+    Alternating blocks \#1 & \textbf{3.25} & 4.56 & 4.54 & 3.77 \\
+    Alternating extreme \#0 & 2.05 & 0.99 & \textbf{0.32} & 0.55 \\
+    Alternating extreme hyper \#0 & 8.47 & 6.59 & 6.86 & \textbf{6.36} \\
+    Coxian alternating \#0 & 2.48 & 1.84 & 2.12 & \textbf{0.99} \\
+    Erlang--hyper telegraph \#0 & \textbf{5.43} & -- & 9.28 & 8.01 \\
+    Erlang telegraph \#0 & 1.68 & 0.87 & 1.49 & \textbf{0.75} \\
+    Hyper telegraph \#0 & 10.00 & 10.57 & \textbf{9.93} & 10.47 \\
+    \multicolumn{5}{l}{\emph{Weak memory}} \\
+    Erlang modulated \#0 & 3.72 & 4.70 & \textbf{3.45} & 4.18 \\
+    Erlang modulated \#2 & 0.88 & \textbf{0.49} & 0.50 & 0.64 \\
+    MMPP \#4 & 6.08 & \textbf{5.76} & 7.21 & 6.88 \\
+    Modified renewal PH \#1 & 2.14 & \textbf{0.45} & 0.58 & 0.50 \\
+    Random MAP \#0 & 0.93 & 0.81 & 0.95 & \textbf{0.54} \\
+    Random MAP \#1 & 4.14 & \textbf{2.44} & 2.80 & 2.59 \\
+    Random MAP (negative) \#0 & 1.40 & 0.68 & \textbf{0.65} & 0.84 \\
+    Random MAP (negative) \#1 & \textbf{0.80} & 2.54 & 2.82 & 2.65 \\
+    \multicolumn{5}{l}{\emph{Long memory}} \\
+    Erlang modulated \#3 & 11.10 & 8.24 & 8.15 & \textbf{7.49} \\
+    Erlang rate spread \#0 & 10.15 & 2.41 & 7.37 & \textbf{2.39} \\
+    Erlang rate spread \#1 & \textbf{1.96} & 3.30 & 3.60 & 4.70 \\
+    MMPP \#0 & 48.84 & 39.11 & \textbf{36.08} & 36.41 \\
+    MMPP \#1 & 47.68 & 7.47 & 9.55 & \textbf{4.31} \\
+    Modified renewal PH \#0 & 65.08 & 20.91 & \textbf{16.98} & 24.33 \\
+    Modified renewal PH \#3 & 3.80 & \textbf{1.45} & 1.88 & 1.85 \\
+    Slow-switching MMPP \#0 & \textbf{180.49} & $>10^6$ & $>10^6$ & $>10^6$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{table}[t]
-  \caption{MAP/PH/1 summary: median error (\%) over the 13 instances (slow-switching MMPP excluded) and total
-           runtime (hours) over all 14; an EM run stopped by the 24-hour limit counts 24 hours. Times of \ours and the
-           hybrid include the GPU fit. At $10^6$ samples each EM method is a single run with the configuration
-           selected at $50$K.}
+  \caption{MAP/PH/1 summary: median error (\%) without the slow-switching MMPP ($23$ instances at $50$K, $13$ at
+           $10^6$) and total runtime (hours); an EM run stopped by the 24-hour limit counts 24 hours. Times of \ours
+           and the hybrid include the GPU fit. At $10^6$ samples each EM method is a single run with the
+           configuration selected at $50$K, and the hybrid starts from the order-$25$ fit.}
   \label{tab:sq-summary}
   \centering\small
   \begin{tabular}{l rr rr}
     \toprule
-    & \multicolumn{2}{c}{$50$K} & \multicolumn{2}{c}{$10^6$} \\
+    & \multicolumn{2}{c}{$50$K ($24$ instances)} & \multicolumn{2}{c}{$10^6$ ($14$ instances)} \\
     \cmidrule(lr){2-3}\cmidrule(lr){4-5}
     Method & median err. & hours & median err. & hours \\
     \midrule
-    \ours            & 4.44 & 48.5  & 1.86 & 54.3 \\
-    Hybrid           & \textbf{2.64} & 35.7 & 0.75 & 73.3 \\
-    Cold (one EM run)& 3.90 & \textbf{18.7}  & 2.21 & 153.5 \\
-    \spem            & 3.45 & 232.9 & \textbf{0.65} & 55.7 \\
-    \mapfit          & 3.08 & 452.4 & -- & -- \\
+    \ours            & 3.72 & 60.1  & 1.86 & 54.3 \\
+    Hybrid           & \textbf{2.92} & \textbf{14.7} & 0.75 & 73.3 \\
+    Cold (one EM run)& -- & -- & 2.21 & 153.5 \\
+    \spem            & 3.45 & \tmp{441.6} & \textbf{0.65} & 55.7 \\
+    \mapfit          & 3.08 & \tmp{335.9} & -- & -- \\
     \bottomrule
   \end{tabular}
 \end{table}
-\todo{PENDING: \mapfit at $10^6$ (cold runs + ER-HMM(10) on four instances) once scored.}
+\todo{Check that the 50K EM hours of the 24-instance run count stopped runs as 24 h (final\_table.py rule);
+\mapfit at $10^6$ (cold runs + ER-HMM(10) on four instances) once scored.}
 
 \paragraph{The hybrid gives full-search accuracy from one EM run.} At $50$K the hybrid has the lowest median
-error of all methods ($2.6\%$), below the full EM searches of \spem ($3.5\%$) and \mapfit ($3.1\%$), at $15\%$ of the
-runtime of \spem's search ($36$ hours against $233$; \mapfit's search took $452$). Two thirds of the hybrid's time is
-the one instance on which its EM reached the $24$-hour limit.
+error ($2.9\%$), slightly below the full EM searches of \mapfit ($3.1\%$) and \spem ($3.5\%$), at a small fraction of
+their runtime ($15$ hours in total, against $336$ and $442$). It is more accurate than \spem on $13$ of the $22$
+instances on which both ran and than \mapfit on $9$.
 
-\paragraph{The starting point matters.} Hybrid and cold differ only in the start of EM. At $50$K the hybrid is
-more accurate on $7$ of the $12$ instances on which both ran (median $2.6\%$ against $3.9\%$); the effect is larger
-with long traces (Section~\ref{sec:sq-long}). Most of the hybrid's runtime advantage over the full searches comes
-from running EM once; our start makes that single run accurate.
+\paragraph{Our method alone.} Without EM our fits are, in the median, about as accurate as the EM searches
+($3.7\%$), at $60$ GPU-hours in total. The median hides a split by category (Section~\ref{sec:sq-categories}): our
+fits are the most accurate on the alternating instances and the least accurate on long-memory ones. The
+difference there is information, not the fit: our targets are sample statistics, and at $50$K the correlation sums
+of long-memory processes are estimated with large errors (for the MMPP \#0, $S(200)=2.1$ against the true $3.1$).
+With the exact targets the same recipe reproduces the queue of every instance, long-memory ones included, with a
+median error of $0.08\%$ (Section~\ref{sec:acc-sk}).
 
-\paragraph{Our method alone.} Without EM, our fits are less accurate on the queue than the EM fits at $50$K
-(median $4.4\%$). The difference is information, not the fit: our targets are sample statistics, and at $50$K the
-correlation sums of the long-memory instances are estimated with large errors (for the MMPP, $S(200)=2.1$ against
-the true $3.1$). Given the exact targets instead, our fit of the MMPP has a queue error of $1.0\%$
-(Section~\ref{sec:acc-sk}).
-\todo{Update after the S(K) refit at 50K, and the hybrid rerun from it.}
+\paragraph{Does the hybrid's start need the correlation sums?} The hybrid's start is our order-$25$ fit with the
+correlation sums. A start without them is cheaper to obtain, and EM refits the correlation from the trace anyway.
+On the $12$ instances of the first set on which both were run, the hybrid from a start without $S(K)$ (an earlier
+version of our recipe) had a median error of $2.6\%$, against $3.1\%$ from the start with $S(K)$.
+\tmpnote{the comparison on all 24 instances, with identical EM settings and at $10^6$ samples as well, is running;
+if the start without $S(K)$ is as good, the hybrid needs only a single cheap moment fit as its start.}
 
 \paragraph{Fast phases are EM's weak point.} The cost of an EM iteration grows with the fastest phase rate.
-On the Erlang--hyper telegraph process, whose true MAP has rates up to about $8\cdot10^4$ times its mean rate, no
-EM block of the hybrid finished within $24$ CPU-hours at either trace length, nor did the cold run at $10^6$.
-Capping the start's rates at $300$ times the mean rate removes most of this cost elsewhere: at $10^6$ samples the
-hybrid's total EM time drops from $102$ to $44$ hours, while its median error moves from $0.65\%$ to $0.75\%$.
+On the Erlang--hyper telegraph process, whose true MAP has rates up to about $8\cdot10^4$ times its mean rate, the
+hybrid produced no result at either trace length, nor did the cold run at $10^6$; our fit alone is the most
+accurate method on it ($5.4\%$ against $8$--$9\%$ at $50$K). Capping the start's rates at $300$ times the mean rate
+removes most of this cost elsewhere: at $10^6$ samples the hybrid's total EM time drops from $102$ to $44$ hours,
+while its median error moves from $0.65\%$ to $0.75\%$.
 \todo{Appendix: sensitivity to the stopping threshold ($10^{-4}$, $3\cdot10^{-5}$, $10^{-5}$) and the cap (100, 300,
 none).}
 
 \subsection{Results by category}\label{sec:sq-categories}
-\todo{PENDING (running): 24 instances at 50K, 8 per category (14 above + 10 new instances), all five methods.
-Report the median error and runtime per category, with and without the slow-switching MMPP in the long-memory
-category.}
+\begin{table}[t]
+  \caption{MAP/PH/1 at $50$K samples by category: median error (\%) over the instances of each category.
+           Long memory: without / with the slow-switching MMPP.}
+  \label{tab:sq-cat}
+  \centering\small
+  \begin{tabular}{l r rrrr}
+    \toprule
+    Category & $N$ & \ours & Hybrid & \spem & \mapfit \\
+    \midrule
+    Alternating & 8 & \textbf{2.87} & 3.70 & 3.91 & 3.42 \\
+    Weak memory & 8 & 1.77 & \textbf{1.62} & 1.87 & 1.71 \\
+    Long memory & 7 / 8 & 11.10 / 29.39 & 7.47 / 7.86 & 8.15 / 8.85 & \textbf{4.70} / \textbf{6.10} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+Table~\ref{tab:sq-cat} shows the medians per category. The categories behave differently. On the alternating
+instances our fit alone is the most accurate method (median $2.9\%$ against $3.4$--$3.9\%$): their strong, short
+correlation is well determined by the lag-one to lag-three joint moments, which a $50$K trace estimates
+accurately, and EM struggles with the narrow parameter regions that produce negative correlation. On the
+weak-memory instances all methods are within $1.6$--$1.9\%$ and the hybrid is the most accurate. On the long-memory
+instances the EM methods are clearly better than our fit alone, for the estimation reason above, and the hybrid
+inherits most of their accuracy. The slow-switching MMPP is beyond every method at this trace length.
 
 \subsection{Long traces: $10^6$ samples}\label{sec:sq-long}
 With $10^6$ samples the estimation error that limits every method at $50$K shrinks, and the methods come close
@@ -171,14 +205,8 @@ alternating process ($2.3\%$ against $12.7\%$) and the Erlang telegraph ($0.33\%
 the stopping rule fires after a median of $40$ EM iterations (uncapped runs), against $170$ from \mapfit's
 initialization, where $7$ of the $13$ runs reach the $200$-iteration limit.
 
-Our method alone improves from a median of $4.4\%$ at $50$K to $1.9\%$ at $10^6$ samples, as its sample targets
+Our method alone improves from a median of $3.7\%$ at $50$K (also $3.7\%$ on the $14$ instances with a $10^6$ trace) to $1.9\%$ at $10^6$ samples, as its sample targets
 become accurate, and it is the most accurate method on the Erlang--hyper telegraph process ($0.29\%$, against
 $0.96\%$ for \spem), on which EM cannot run.
 \todo{Optional, if time allows: start the hybrid from our reported $10^6$ fit instead of the order-25 one (e.g.\
 alternating extreme starts at $29\%$ error against $0.28\%$ for the reported fit).}
-
-\subsection{Real traces}\label{sec:sq-real}
-\todo{PENDING: Bellcore LAN traces pAug89 and pOct89 (10$^6$ inter-arrivals each; SCV 3.2--3.3, $\rho_1\approx0.18$--$0.20$,
-slowly decaying correlation). Fit on the first half, evaluate on the held-out second half: moments, $S(K)$ and a
-trace-driven queue at $\rho\in\{0.5,0.7\}$. \spem at order 25 did not finish its order search within 24 hours on
-either trace; its result comes from order 50.}
