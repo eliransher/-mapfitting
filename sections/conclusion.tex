@@ -24,13 +24,17 @@ useful as the starting point of EM, which then reaches the accuracy of a full EM
         accurate, and where our method alone is weakest because $50$K samples determine long-range correlation
         sums poorly.
   \item \emph{Real traces.} All experiments use synthetic processes, for which the truth is known. We screened the
-        Bellcore Ethernet traces~\cite{leland1994selfsimilar} and nine job-arrival logs of the Parallel Workloads
-        Archive~\cite{feitelson2014pwa} as candidates for a real-data experiment. Our fit to the Bellcore LAN trace
+        Bellcore Ethernet traces~\cite{leland1994selfsimilar}, nine job-arrival logs of the Parallel Workloads
+        Archive~\cite{feitelson2014pwa} and storage traces as candidates for a real-data experiment. Our fit to the Bellcore LAN trace
         matches its autocorrelation over lags $1$ to $2000$ closely, but the trace is long-range dependent (Hurst
         parameter about $0.85$; the correlation sum still grows at lag $2000$), and the trace-driven queue that
         would serve as the reference is not stable: on five consecutive pieces of $10^5$ inter-arrival times the
         simulated mean queue length at load $0.7$ ranges from $8$ to $75$. The job logs combine long memory with
-        daily cycles. None of them allows a fair ranking of methods, so we do not report one.
+        daily cycles. The block-I/O traces of $23$ storage volumes of the MSR Cambridge
+        collection~\cite{narayanan2008writeoff}, each covering a week, behave the same way: every volume with
+        regular activity is long-range dependent (Hurst parameter $0.72$--$0.84$, also within windows of $10^5$
+        requests), and the others are dominated by long idle periods. None of these traces allows a fair ranking
+        of methods, so we do not report one.
   \item \emph{Model size after merges.} Our network pipeline reduces departure processes and keeps superpositions
         exact, which squares the size of the model at every merge. Reducing a merged stream directly was
         markedly less accurate (Section~\ref{sec:net-ff}); networks with many merges need a better reduction of
