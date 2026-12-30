@@ -150,10 +150,13 @@ median error of $0.08\%$ (Section~\ref{sec:acc-sk}).
 
 \paragraph{Does the hybrid's start need the correlation sums?} The hybrid's start is our order-$25$ fit with the
 correlation sums. A start without them is cheaper to obtain, and EM refits the correlation from the trace anyway.
-On the $12$ instances of the first set on which both were run, the hybrid from a start without $S(K)$ (an earlier
-version of our recipe) had a median error of $2.6\%$, against $3.1\%$ from the start with $S(K)$.
-\tmpnote{the comparison on all 24 instances, with identical EM settings and at $10^6$ samples as well, is running;
-if the start without $S(K)$ is as good, the hybrid needs only a single cheap moment fit as its start.}
+We ran both starts with identical EM settings. At $50$K the two are equivalent: on the $23$ instances
+where both produced a result, the median error is $2.9\%$ from the start without $S(K)$ and $3.3\%$ from the
+start with it, and each is better on about half of the instances ($9$ against $8$, the rest within $0.05$ points).
+At $10^6$ samples the correlation sums help: on $13$ instances the median error is $0.8\%$ from the start with
+$S(K)$ against $1.9\%$ without, better on $6$ instances and worse on $3$. With a long trace EM refines a start
+whose long-range correlation is already right rather than relearning it. One run from the start with $S(K)$, on the
+slow-switching MMPP at $50$K, converged to a degenerate model; we count it as an EM failure.
 
 \paragraph{Fast phases are EM's weak point.} The cost of an EM iteration grows with the fastest phase rate.
 On the Erlang--hyper telegraph process, whose true MAP has rates up to about $8\cdot10^4$ times its mean rate, the
