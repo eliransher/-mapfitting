@@ -66,7 +66,9 @@ with its other runs. The limit applies to every run of every EM method, with the
 instances at $50$K it stopped $18$ of the $188$ \mapfit runs ($16$ of them general MAPs of order $50$) and
 $4$ of the $658$ \spem runs; two further \mapfit runs took longer than $24$ hours before the limit was introduced
 and are counted with $24$ hours. On the $14$ first instances it changed the selected \mapfit model of one
-instance.
+instance. Our fits ran without a limit, and none needed it: the whole size ladder of one instance took at
+most $7.3$ GPU-hours at $50$K (median $2.5$) and $12.2$ at $10^6$ (median $2.8$). The EM limit is CPU wall-clock
+time and ours is the wall-clock time of one GPU, so the two are comparable per run, not per unit of hardware.
 
 At $10^6$ samples the full EM searches are not affordable (we estimate $190$ CPU-days for \spem). There we run
 each EM method once, with the configuration selected at $50$K. For \mapfit this is the cold run where the $50$K
