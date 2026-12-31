@@ -34,17 +34,18 @@ points of the density and correlation sums, in any combination.
 \begin{itemize}
   \item A MAP fitting method for arbitrary sets of moments, joint moments, density points and correlation sums,
         whose results are always valid MAPs (Section~\ref{sec:method}).
+  \item A reduction of exact departure processes for the analysis of feedforward queueing networks. Replacing each
+        departure process by a $50$-phase MAP that matches its exact statistics keeps the model small and accurate
+        through tandem, chain and feedforward networks, and gives capacity decisions that miss their service
+        targets by at most a fraction of a percent of capacity, where renewal, low-order MAP and moment-matching
+        approximations under-provision by up to several percent
+        (Section~\ref{sec:networks}).
   \item An evaluation on $140$ MAPs of $14$ structures and $30$ processes that are not MAPs: our fits match all
         target moments within $1$--$3\%$ for $130$ of the MAPs and for all Hawkes and Cox processes, where the
         KPC-Toolbox and the method of Buchholz and Kriege succeed on at most two (Section~\ref{sec:accuracy}).
   \item A comparison with two EM tools for MAP/PH/1 queues fitted from traces: our fit alone is nearly as accurate
         as their full model searches, and as the start of a single EM run it gives the lowest median error at
-        $2$--$3\%$ of their runtime (Section~\ref{sec:single-queue}).
-  \item A reduction of exact departure processes for the analysis of feedforward queueing networks. Replacing each
-        departure process by a $50$-phase MAP that matches its exact statistics keeps the model small and accurate
-        through tandem, chain and feedforward networks, and gives capacity decisions that meet their service
-        targets where renewal, low-order MAP and moment-matching approximations do not
-        (Section~\ref{sec:networks}).
+        $50$K samples, at $2$--$3\%$ of their runtime (Section~\ref{sec:single-queue}).
 \end{itemize}
 Section~\ref{sec:related} reviews related work and Section~\ref{sec:conclusion} discusses limitations.
 

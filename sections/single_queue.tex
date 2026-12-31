@@ -1,5 +1,6 @@
 \section{Fitting from traces: MAP/PH/1 queues}\label{sec:single-queue}
-In practice the targets are not known; they are estimated from a measured trace of inter-arrival times. The
+In the networks of Section~\ref{sec:networks} the targets are exact. When a process is known only through a
+measured trace of inter-arrival times, the targets must be estimated from it. The
 standard tool for this setting is maximum likelihood by EM over the trace. This section compares our method with
 two EM implementations, and with a hybrid in which our fit is the starting point of EM. The question is how well
 the fitted MAP predicts the behaviour of a queue fed by the true process.
@@ -228,3 +229,39 @@ become accurate, and it is the most accurate method on the Erlang--hyper telegra
 $0.96\%$ for \spem), on which EM cannot run.
 \todo{Optional, if time allows: start the hybrid from our reported $10^6$ fit instead of the order-25 one (e.g.\
 alternating extreme starts at $29\%$ error against $0.28\%$ for the reported fit).}
+
+\subsection{From a trace into a network}\label{sec:net-data}
+The two parts of the paper meet when a network's external arrivals are known only through a trace: the arrival
+MAP is fitted from data as in this section, and the departures are reduced as in Section~\ref{sec:networks}. We take
+four weak-memory instances of Section~\ref{sec:sq-categories} (Erlang modulated, MMPP, random MAP, modified renewal
+PH), use the MAPs fitted to their $50$K traces above as the input of a two-station tandem at $\rho=0.9$, and reduce
+the first station's departures with our method in every case. The truth is the simulated
+tandem fed by the true MAP. The reductions in this experiment use the base targets.
+
+\begin{table}[t]
+  \caption{Tandem from a $50$K trace ($\rho=0.9$): error of the mean queue length at station 2 (\%) by the method
+           that fitted the arrival MAP; the departures are reduced by our method in every column. ``True'': the
+           true arrival MAP, for reference. QNA: two-moment renewal from the same departures (range over the
+           arrival fits).}
+  \label{tab:net-data}
+  \centering\small
+  \begin{tabular}{l rrrrr r}
+    \toprule
+    Instance & True & \ours & \spem & \mapfit & Hybrid & QNA \\
+    \midrule
+    Erlang modulated     & $+0.4$ & $-1.5$  & $-0.6$  & $-2.2$  & $-0.7$ & $+17$ to $+19$ \\
+    MMPP                 & $+0.3$ & $-31.9$ & $-17.3$ & $-17.6$ & $-5.5$ & $-32$ to $-39$ \\
+    Random MAP           & $-3.1$ & $-10.5$ & $-5.2$  & $-6.1$  & $-0.1$ & $-19$ to $-21$ \\
+    Modified renewal PH  & $+6.6$ & $+6.5$  & $+5.9$  & $+50.4$ & $-0.7$ & $-30$ \\
+    \midrule
+    Median absolute      & 1.8    & 8.5     & 5.6     & 11.9    & \textbf{0.7} & 25 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:net-data} shows that the best pipeline combines the two approaches: the hybrid
+(our fit refined by EM) for the trace, and our reduction for the departures. It is
+within $5.5\%$ in every case, with a median of $0.7\%$, while QNA from the same departures is off by $17$--$39\%$. The
+remaining error comes from the arrival fit, not from the reduction: with the true arrival MAP the error is at most
+$6.6\%$, and on the MMPP every fitted arrival process already misses the first station's mean queue length by
+$10$--$14\%$.

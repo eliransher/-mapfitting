@@ -10,8 +10,8 @@ two stations.
 
 Our method offers a way out that uses the exact information rather than discarding it. Each large exact MAP is
 replaced by a MAP of fixed order $n$ that matches its exact statistics, so the model size stays at $n$ at every
-station. Unlike Section~\ref{sec:single-queue}, there is no trace here: the targets are computed exactly, and the
-only question is how well a small MAP can stand in for a large one. This is the setting in which our method has
+station. There is no trace here (fitting from traces is the topic of Section~\ref{sec:single-queue}): the targets
+are computed exactly, and the only question is how well a small MAP can stand in for a large one. This is the setting in which our method has
 no counterpart. EM needs a sample path; KPC and the method of Buchholz and Kriege use a few moments and
 correlations; ours fits the exact density, joint moments and correlation sums together.
 
@@ -49,8 +49,9 @@ every $S(K)$ within $3\%$ (or $0.01$). The rule is reported, not enforced: the f
         any of the $16$ tandem cases (complex eigenvalues), so they are not reported.
 \end{itemize}
 We do not include EM. EM fits a sample path; using it here would mean simulating the large exact process and
-discarding its exact statistics. EM is compared where a trace is the natural input: in
-Section~\ref{sec:single-queue} and in the data-driven tandem of Section~\ref{sec:net-data}.
+discarding its exact statistics. EM is compared where a trace is the natural input, in
+Section~\ref{sec:single-queue}, which ends with a tandem whose input is fitted from a trace
+(Section~\ref{sec:net-data}).
 \paragraph{Truth.} The tandems are simulated with $400$ independent streams of $10^5$ customers each, and the
 feedforward network with $200$; the standard error of a simulated mean queue length is about $0.15\%$. Sizing
 decisions use $100$ streams with common random numbers across loads and per-stream standard errors.
@@ -243,41 +244,6 @@ within $1.3\%$ at S4. The five S3 decisions flagged as misses are $0.1$--$0.5\%$
 overflow of at most $5.4\%$ against $5\%$. QNA and the exact-marginal renewal model miss the target at S4 and S5
 in $6$ to $10$ of the $10$ decisions, and at S3 by up to $1.9$ and $3.2$ times the promised value. Poisson
 over-provisions by up to $11\%$.
-
-\subsection{From data: fitting the input and reducing the departures}\label{sec:net-data}
-When only a trace of the external arrivals is available, the arrival MAP must first be fitted from data. We take
-four weak-memory instances of Section~\ref{sec:sq-categories} (Erlang modulated, MMPP, random MAP, modified renewal
-PH), use the MAPs fitted to their $50$K traces in Section~\ref{sec:single-queue} as the input of a two-station tandem
-at $\rho=0.9$, and reduce the first station's departures with our method in every case. The truth is the simulated
-tandem fed by the true MAP. The reductions in this experiment use the base targets.
-
-\begin{table}[t]
-  \caption{Tandem from a $50$K trace ($\rho=0.9$): error of the mean queue length at station 2 (\%) by the method
-           that fitted the arrival MAP; the departures are reduced by our method in every column. ``True'': the
-           true arrival MAP, for reference. QNA: two-moment renewal from the same departures (range over the
-           arrival fits).}
-  \label{tab:net-data}
-  \centering\small
-  \begin{tabular}{l rrrrr r}
-    \toprule
-    Instance & True & \ours & \spem & \mapfit & Hybrid & QNA \\
-    \midrule
-    Erlang modulated     & $+0.4$ & $-1.5$  & $-0.6$  & $-2.2$  & $-0.7$ & $+17$ to $+19$ \\
-    MMPP                 & $+0.3$ & $-31.9$ & $-17.3$ & $-17.6$ & $-5.5$ & $-32$ to $-39$ \\
-    Random MAP           & $-3.1$ & $-10.5$ & $-5.2$  & $-6.1$  & $-0.1$ & $-19$ to $-21$ \\
-    Modified renewal PH  & $+6.6$ & $+6.5$  & $+5.9$  & $+50.4$ & $-0.7$ & $-30$ \\
-    \midrule
-    Median absolute      & 1.8    & 8.5     & 5.6     & 11.9    & \textbf{0.7} & 25 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Table~\ref{tab:net-data} shows that the best pipeline combines the two approaches: the hybrid of
-Section~\ref{sec:single-queue} (our fit refined by EM) for the trace, and our reduction for the departures. It is
-within $5.5\%$ in every case, with a median of $0.7\%$, while QNA from the same departures is off by $17$--$39\%$. The
-remaining error comes from the arrival fit, not from the reduction: with the true arrival MAP the error is at most
-$6.6\%$, and on the MMPP every fitted arrival process already misses the first station's mean queue length by
-$10$--$14\%$.
 
 \subsection{Cost}\label{sec:net-cost}
 Computing the exact departure statistics takes a median of $1$ second per tandem case (at most $7$); for S3 in the
