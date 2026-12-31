@@ -10,6 +10,7 @@ $\Dz$ is non-singular.
 
 Let $X_0,X_1,\dots$ be the inter-arrival times of the stationary process. With:
 \begin{equation}
+\label{eq:P}
   M = (-\Dz)^{-1}, \qquad P = M\Do ,
 \end{equation}
 $P$ is the transition matrix of the phase seen just after consecutive arrivals, and its stationary distribution
@@ -108,16 +109,12 @@ That is, $\pi_{D_0}$ coincides with the PH mapping $\pi_T$ of \cite{sherzer2025u
 \emph{Surjectivity.} Let $(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a valid MAP with strictly positive off-diagonal entries of $\boldsymbol{D}_0$ and strictly positive entries of $\boldsymbol{D}_1$. Set $\lambda_i=\sqrt{-D^{(0)}_{ii}}$, $S^{(0)}_{ij}=D^{(0)}_{ij}/\lambda_i^2$ for $j\neq i$, $S^{(0)}_{ii}=\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i/\lambda_i^2$, and $S^{(1)}_{ij}=D^{(1)}_{ij}/\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i$. Every row of $\boldsymbol{S}^{(0)}$ and $\boldsymbol{S}^{(1)}$ is a strictly positive probability vector, and therefore $Z^{(0)}_{ij}=\log S^{(0)}_{ij}$, $Z^{(1)}_{ij}=\log S^{(1)}_{ij}$ form a pre-image under $\pi$.
 \end{proof}
 
-As in the PH case, the restriction of the re-parametrization to map onto the interior is a technicality induced by the positivity of the softmax function, and has no implications for numerical computability. Note that, unlike the PH case, no initial probability vector is parametrized: the stationary phase distribution at arrival epochs
+As in the PH case, the restriction of the re-parametrization to map onto the interior is a technicality induced by the positivity of the softmax function, and has no implications for numerical computability. Note that, unlike the PH case, no initial probability vector is parametrized. recall that $P$ denotes the transition matrix of the phase seen just after consecutive arrivals (equation \ref{eq:P}), and $\pi$ is the phase distribution upon arrival. However, using the properties $\pi P=\pi$, $\pi\one=1$ directly is not suffieint, since we require a computation that is differential in the parameters $\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}$ for optimization. Instead, it is easy to verify that it is equivalent to cmopute $\pi$ as follows:
 
-\HeziComment{Need to re-do this next bit until 3.2}
-
-, $\boldsymbol{p}$, is determined by $(\boldsymbol{D}_0,\boldsymbol{D}_1)$ through
 \begin{equation}
-\boldsymbol{p}=\frac{\boldsymbol{\pi}_q\boldsymbol{D}_1}{\boldsymbol{\pi}_q\boldsymbol{D}_1\mathbf{1}_n},\qquad \boldsymbol{\pi}_q(\boldsymbol{D}_0+\boldsymbol{D}_1)=\mathbf{0},\ \ \boldsymbol{\pi}_q\mathbf{1}_n=1,
-\label{eq:map_pi}
+\boldsymbol{\pi}=\mathbf{1}_n^T\big(\boldsymbol{I}_n-\boldsymbol{P}+\mathbf{1}_n\mathbf{1}_n^T\big)^{-1}
+\label{eq:pi_inverse}
 \end{equation}
-or equivalently, $\boldsymbol{p}\boldsymbol{P}=\boldsymbol{p}$ with $\boldsymbol{P}=(-\boldsymbol{D}_0)^{-1}\boldsymbol{D}_1$.
 
 \begin{corollary}
 Let $g(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a differentiable scalar function of the Markovian MAP parameters, then:
@@ -125,16 +122,15 @@ Let $g(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a differentiable scalar function o
 g_\pi(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})=g\big(\pi_{D_0}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}),\pi_{D_1}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})\big)
 \]
 is a differentiable function of the parameters $\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}$. Consequently, local extremum points of any such function $g$ can be found using GD in the space of the new parametrization, and converted back to the Markovian parameter space using the mapping $\pi$. In particular, this holds for the stationary inter-arrival PDF and CDF, marginal moments, joint moments, and autocorrelations:
-\begin{equation}
-\begin{aligned}
-f(x)&=\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\boldsymbol{D}_1\mathbf{1}_n, &
-F(x)&=1-\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\mathbf{1}_n,\\
-\mathbb{E}[X^i]&=i!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\mathbf{1}_n, &
-\mathbb{E}[X_0^iX_\ell^j]&=i!\,j!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\boldsymbol{P}^{\ell}(-\boldsymbol{D}_0)^{-j}\mathbf{1}_n,\\
-\rho_\ell&=\frac{\mathbb{E}[X_0X_\ell]-\mathbb{E}[X]^2}{\mathbb{E}[X^2]-\mathbb{E}[X]^2}. & &
-\end{aligned}
-\label{eq:map_stats}
-\end{equation}
+
+\begin{align}
+f(x)&=\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\boldsymbol{D}_1\mathbf{1}_n, \label{eq:map_pdf}\\
+F(x)&=1-\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\mathbf{1}_n, \label{eq:map_cdf}\\
+\mathbb{E}[X^i]&=i!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\mathbf{1}_n, \label{eq:map_moments}\\
+\mathbb{E}[X_0^iX_\ell^j]&=i!\,j!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\boldsymbol{P}^{\ell}(-\boldsymbol{D}_0)^{-j}\mathbf{1}_n, \label{eq:map_joint}\\
+\rho_\ell&=\frac{\mathbb{E}[X_0X_\ell]-\mathbb{E}[X]^2}{\mathbb{E}[X^2]-\mathbb{E}[X]^2}. \label{eq:map_acf}
+\end{align}
+
 \end{corollary}
 
 
