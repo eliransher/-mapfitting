@@ -45,7 +45,6 @@ Section~\ref{sec:optimization} describes how the resulting unconstrained problem
 
 \subsection{A constraint-free parametrization of MAPs}\label{sec:mapping}
 
-\HeziComment{We can decide later if to uset he upper-scrite 0, 1 for the D0, D1 params of use different letters.}
 
 A MAP of order $n$ is characterized by the pair $(\boldsymbol{D}_0,\boldsymbol{D}_1)$, where $\boldsymbol{D}_0$ contains the transition rates between phases without an arrival, and $\boldsymbol{D}_1$ contains the transition rates accompanied by an arrival:
 \begin{equation}
@@ -81,6 +80,9 @@ Z^{(1)}_{n1} & Z^{(1)}_{n2} & \cdots & Z^{(1)}_{nn}
 \label{eq:map_params}
 \end{equation}
 with $\boldsymbol{\lambda}\in(\mathbb{R}\setminus\{0\})^n$, $\boldsymbol{Z}^{(0)}\in\mathbb{R}^{n^2}$, $\boldsymbol{Z}^{(1)}\in\mathbb{R}^{n^2}$.
+
+
+\HeziComment{TODO: change the map from pi to something else because pi is the distribution of entered phases}
 
 \begin{proposition}
 The image of $(\mathbb{R}\setminus\{0\})^n\times\mathbb{R}^{n^2}\times\mathbb{R}^{n^2}$ under the following differentiable transformation $\pi$ is the interior of the set of valid MAPs of size $n$ in the Markovian representation (as specified in Eq.~\eqref{eq:map_markovian}):
@@ -124,10 +126,10 @@ g_\pi(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})=g\big(\pi_
 is a differentiable function of the parameters $\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}$. Consequently, local extremum points of any such function $g$ can be found using GD in the space of the new parametrization, and converted back to the Markovian parameter space using the mapping $\pi$. In particular, this holds for the stationary inter-arrival PDF and CDF, marginal moments, joint moments, and autocorrelations:
 
 \begin{align}
-f(x)&=\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\boldsymbol{D}_1\mathbf{1}_n, \label{eq:map_pdf}\\
-F(x)&=1-\boldsymbol{p}\,e^{\boldsymbol{D}_0x}\mathbf{1}_n, \label{eq:map_cdf}\\
-\mathbb{E}[X^i]&=i!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\mathbf{1}_n, \label{eq:map_moments}\\
-\mathbb{E}[X_0^iX_\ell^j]&=i!\,j!\,\boldsymbol{p}(-\boldsymbol{D}_0)^{-i}\boldsymbol{P}^{\ell}(-\boldsymbol{D}_0)^{-j}\mathbf{1}_n, \label{eq:map_joint}\\
+f(x)&=\boldsymbol{\pi}\,e^{\boldsymbol{D}_0x}\boldsymbol{D}_1\mathbf{1}_n, \label{eq:map_pdf}\\
+F(x)&=1-\boldsymbol{\pi}\,e^{\boldsymbol{D}_0x}\mathbf{1}_n, \label{eq:map_cdf}\\
+\mathbb{E}[X^i]&=i!\,\boldsymbol{\pi}(-\boldsymbol{D}_0)^{-i}\mathbf{1}_n, \label{eq:map_moments}\\
+\mathbb{E}[X_0^iX_\ell^j]&=i!\,j!\,\boldsymbol{\pi}(-\boldsymbol{D}_0)^{-i}\boldsymbol{P}^{\ell}(-\boldsymbol{D}_0)^{-j}\mathbf{1}_n, \label{eq:map_joint}\\
 \rho_\ell&=\frac{\mathbb{E}[X_0X_\ell]-\mathbb{E}[X]^2}{\mathbb{E}[X^2]-\mathbb{E}[X]^2}. \label{eq:map_acf}
 \end{align}
 
@@ -176,7 +178,7 @@ epochs, so most of the GPU time is spent on promising candidates.
 
 \paragraph{Stage 2: quasi-Newton polish.}
 First-order methods stall in the ill-conditioned valleys of~\eqref{eq:loss}. The $10$ best replicas are therefore
-polished with L-BFGS (history $50$, strong-Wolfe line search), in rounds of at most $500$ iterations, until a round
+improved with L-BFGS (history $50$, strong-Wolfe line search), in rounds of at most $500$ iterations, until a round
 improves the best loss by less than $1\%$ (at most $20$ rounds).
 On the $140$ MAPs of Section~\ref{sec:accuracy}, at the order finally used, the median largest core-moment
 error is $0.27\%$ after Adam and $0.12\%$ after L-BFGS, and the number of fits meeting the success criterion
