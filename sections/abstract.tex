@@ -7,9 +7,9 @@ On $140$ MAPs from $14$ structures our fits match all $34$ target moments within
 against one and two for the KPC-Toolbox and the method of Buchholz and Kriege, and they extend to Hawkes and Cox
 processes that are not MAPs. When the statistics are estimated from a trace, our fit alone is nearly as accurate as two
 full EM model searches for MAP/PH/1 queues, and as the starting point of a single EM run it gives the lowest
-median error at $2$--$3\%$ of their runtime. The method is most useful where the statistics are exact: in
+median error at $50$K samples, at $2$--$3\%$ of their runtime. The method is most useful where the statistics are exact: in
 queueing networks we replace the departure process of each station, whose exact MAP has up to $75{,}000$ phases,
 by a $50$-phase MAP that matches its exact statistics. In tandem, chain and feedforward networks this keeps the
-model small and its queue lengths within a few percent of simulation, where decomposition with renewal or
-low-order MAP approximations is off by $8$--$44\%$, and it sizes servers that meet their service targets where
-those approximations do not.
+model small and its queue lengths close to simulation (median error under $2\%$ in the tandem), where decomposition with renewal or
+low-order MAP approximations is off by $8$--$44\%$, and its server sizing misses service targets by at most a fraction of a percent of capacity, where
+those approximations under-provision by up to several percent and exceed the target overflow by up to $3\times$.
