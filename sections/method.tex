@@ -82,33 +82,33 @@ Z^{(1)}_{n1} & Z^{(1)}_{n2} & \cdots & Z^{(1)}_{nn}
 with $\boldsymbol{\lambda}\in(\mathbb{R}\setminus\{0\})^n$, $\boldsymbol{Z}^{(0)}\in\mathbb{R}^{n^2}$, $\boldsymbol{Z}^{(1)}\in\mathbb{R}^{n^2}$.
 
 
-\HeziComment{TODO: change the map from pi to something else because pi is the distribution of entered phases}
-
 \begin{proposition}
-The image of $(\mathbb{R}\setminus\{0\})^n\times\mathbb{R}^{n^2}\times\mathbb{R}^{n^2}$ under the following differentiable transformation $\pi$ is the interior of the set of valid MAPs of size $n$ in the Markovian representation (as specified in Eq.~\eqref{eq:map_markovian}):
+The image of $(\mathbb{R}\setminus\{0\})^n\times\mathbb{R}^{n^2}\times\mathbb{R}^{n^2}$ under the following differentiable transformation $\Phi=(\Phi_0,\Phi_1)$ is the interior of the set of valid MAPs of size $n$ in the Markovian representation (as specified in Eq.~\eqref{eq:map_markovian}):
+
 \begin{equation}
 \begin{aligned}
-\pi_{D_0}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}) &= \mathrm{diag}(\boldsymbol{\lambda}^2)\cdot\Big[softmax(\boldsymbol{Z}^{(0)})-\big(\boldsymbol{I}_n+softmax(\boldsymbol{Z}^{(0)})\circ\boldsymbol{I}_n\big)\Big],\\
-\pi_{D_1}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}) &= \mathrm{diag}(\boldsymbol{\lambda}^2)\cdot\mathrm{diag}\Big(\big[softmax(\boldsymbol{Z}^{(0)})\circ\boldsymbol{I}_n\big]\mathbf{1}_n\Big)\cdot softmax(\boldsymbol{Z}^{(1)}),
+\Phi_0(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}) &= \mathrm{diag}(\boldsymbol{\lambda}^2)\cdot\Big[\mathrm{softmax}(\boldsymbol{Z}^{(0)})-\big(\boldsymbol{I}_n+\mathrm{softmax}(\boldsymbol{Z}^{(0)})\circ\boldsymbol{I}_n\big)\Big],\\
+\Phi_1(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}) &= \mathrm{diag}(\boldsymbol{\lambda}^2)\cdot\mathrm{diag}\Big(\big[\mathrm{softmax}(\boldsymbol{Z}^{(0)})\circ\boldsymbol{I}_n\big]\mathbf{1}_n\Big)\cdot \mathrm{softmax}(\boldsymbol{Z}^{(1)}),
 \end{aligned}
 \label{eq:map_mapping}
 \end{equation}
-where $\mathrm{diag}(\boldsymbol{\lambda}^2)$ is a diagonal matrix whose $i$-th diagonal element is $\lambda_i^2$, $softmax$ is the vector normalization $softmax(\boldsymbol{v})_i=e^{v_i}/\sum_j e^{v_j}$ applied to matrices per row, $\boldsymbol{I}_n$ is the order-$n$ unit matrix, $\circ$ is the elementwise matrix multiplication operator, and $\mathbf{1}_n$ is a column vector of ones of size $n$.
+
+where $\mathrm{diag}(\boldsymbol{\lambda}^2)$ is a diagonal matrix whose $i$-th diagonal element is $\lambda_i^2$, $\mathrm{softmax}$ is the vector normalization $\mathrm{softmax}(\boldsymbol{v})_i=e^{v_i}/\sum_j e^{v_j}$ applied to matrices per row, $\boldsymbol{I}_n$ is the order-$n$ unit matrix, $\circ$ is the elementwise matrix multiplication operator, and $\mathbf{1}_n$ is a column vector of ones of size $n$.
 \end{proposition}
 
-Denoting $\boldsymbol{S}^{(0)}=softmax(\boldsymbol{Z}^{(0)})$ and $\boldsymbol{S}^{(1)}=softmax(\boldsymbol{Z}^{(1)})$, the mapping \eqref{eq:map_mapping} reads element-wise:
+Denoting $\boldsymbol{S}^{(0)}=\mathrm{softmax}(\boldsymbol{Z}^{(0)})$ and $\boldsymbol{S}^{(1)}=\mathrm{softmax}(\boldsymbol{Z}^{(1)})$, the mapping \eqref{eq:map_mapping} reads element-wise:
 \begin{equation}
 D^{(0)}_{ij}=\lambda_i^2 S^{(0)}_{ij}\ \ (i\neq j),\qquad
 D^{(0)}_{ii}=-\lambda_i^2,\qquad
 D^{(1)}_{ij}=\lambda_i^2 S^{(0)}_{ii} S^{(1)}_{ij}.
 \label{eq:map_elementwise}
 \end{equation}
-That is, $\pi_{D_0}$ coincides with the PH mapping $\pi_T$ of \cite{sherzer2025unconstrained}, and the PH exit rate of phase $i$, $\lambda_i^2 S^{(0)}_{ii}$, is naturally also the total arrival rate from phase $i$. The second softmax, $\boldsymbol{S}^{(1)}$, distributes this rate among the phases entered upon an arrival.
+That is, $\Phi_0$ coincides with the PH mapping $\pi_T$ of \cite{sherzer2025unconstrained}, and the PH exit rate of phase $i$, $\lambda_i^2 S^{(0)}_{ii}$, is naturally also the total arrival rate from phase $i$. The second softmax, $\boldsymbol{S}^{(1)}$, distributes this rate among the phases entered upon an arrival.
 
 \begin{proof}
-\emph{Validity.} Since the rows of $\boldsymbol{S}^{(1)}$ sum to one, $\pi_{D_1}\mathbf{1}_n=\boldsymbol{b}=-\pi_{D_0}\mathbf{1}_n$, and hence $(\boldsymbol{D}_0+\boldsymbol{D}_1)\mathbf{1}_n=\mathbf{0}$. By the positivity of the softmax, all off-diagonal entries of $\boldsymbol{D}_0$ and all entries of $\boldsymbol{D}_1$ are strictly positive. Moreover, $|D^{(0)}_{ii}|=\lambda_i^2>\lambda_i^2\big(1-S^{(0)}_{ii}\big)=\sum_{j\neq i}D^{(0)}_{ij}$, so $\boldsymbol{D}_0$ is strictly diagonally dominant and therefore non-singular by the Gershgorin Circle Theorem.
+\emph{Validity.} Since the rows of $\boldsymbol{S}^{(1)}$ sum to one, $\Phi_1\mathbf{1}_n=\boldsymbol{b}=-\Phi_0\mathbf{1}_n$, and hence $(\boldsymbol{D}_0+\boldsymbol{D}_1)\mathbf{1}_n=\mathbf{0}$. By the positivity of the softmax, all off-diagonal entries of $\boldsymbol{D}_0$ and all entries of $\boldsymbol{D}_1$ are strictly positive. Moreover, $|D^{(0)}_{ii}|=\lambda_i^2>\lambda_i^2\big(1-S^{(0)}_{ii}\big)=\sum_{j\neq i}D^{(0)}_{ij}$, so $\boldsymbol{D}_0$ is strictly diagonally dominant and therefore non-singular by the Gershgorin Circle Theorem.
 
-\emph{Surjectivity.} Let $(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a valid MAP with strictly positive off-diagonal entries of $\boldsymbol{D}_0$ and strictly positive entries of $\boldsymbol{D}_1$. Set $\lambda_i=\sqrt{-D^{(0)}_{ii}}$, $S^{(0)}_{ij}=D^{(0)}_{ij}/\lambda_i^2$ for $j\neq i$, $S^{(0)}_{ii}=\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i/\lambda_i^2$, and $S^{(1)}_{ij}=D^{(1)}_{ij}/\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i$. Every row of $\boldsymbol{S}^{(0)}$ and $\boldsymbol{S}^{(1)}$ is a strictly positive probability vector, and therefore $Z^{(0)}_{ij}=\log S^{(0)}_{ij}$, $Z^{(1)}_{ij}=\log S^{(1)}_{ij}$ form a pre-image under $\pi$.
+\emph{Surjectivity.} Let $(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a valid MAP with strictly positive off-diagonal entries of $\boldsymbol{D}_0$ and strictly positive entries of $\boldsymbol{D}_1$. Set $\lambda_i=\sqrt{-D^{(0)}_{ii}}$, $S^{(0)}_{ij}=D^{(0)}_{ij}/\lambda_i^2$ for $j\neq i$, $S^{(0)}_{ii}=\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i/\lambda_i^2$, and $S^{(1)}_{ij}=D^{(1)}_{ij}/\big(\boldsymbol{D}_1\mathbf{1}_n\big)_i$. Every row of $\boldsymbol{S}^{(0)}$ and $\boldsymbol{S}^{(1)}$ is a strictly positive probability vector, and therefore $Z^{(0)}_{ij}=\log S^{(0)}_{ij}$, $Z^{(1)}_{ij}=\log S^{(1)}_{ij}$ form a pre-image under $\Phi$.
 \end{proof}
 
 As in the PH case, the restriction of the re-parametrization to map onto the interior is a technicality induced by the positivity of the softmax function, and has no implications for numerical computability. Note that, unlike the PH case, no initial probability vector is parametrized. recall that $P$ denotes the transition matrix of the phase seen just after consecutive arrivals (equation \ref{eq:P}), and $\pi$ is the phase distribution upon arrival. However, using the properties $\pi P=\pi$, $\pi\one=1$ directly is not suffieint, since we require a computation that is differential in the parameters $\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}$ for optimization. Instead, it is easy to verify that it is equivalent to cmopute $\pi$ as follows:
@@ -121,17 +121,17 @@ As in the PH case, the restriction of the re-parametrization to map onto the int
 \begin{corollary}
 Let $g(\boldsymbol{D}_0,\boldsymbol{D}_1)$ be a differentiable scalar function of the Markovian MAP parameters, then:
 \[
-g_\pi(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})=g\big(\pi_{D_0}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}),\pi_{D_1}(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})\big)
+g_\Phi(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})=g\big(\Phi_0(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}),\Phi_1(\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)})\big)
 \]
-is a differentiable function of the parameters $\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}$. Consequently, local extremum points of any such function $g$ can be found using GD in the space of the new parametrization, and converted back to the Markovian parameter space using the mapping $\pi$. In particular, this holds for the stationary inter-arrival PDF and CDF, marginal moments, joint moments, and autocorrelations:
+is a differentiable function of the parameters $\boldsymbol{\lambda},\boldsymbol{Z}^{(0)},\boldsymbol{Z}^{(1)}$. Consequently, local extremum points of any such function $g$ can be found using GD in the space of the new parametrization, and converted back to the Markovian parameter space using the mapping $\Phi$. In particular, this holds for the stationary inter-arrival PDF and CDF, marginal moments, joint moments, and autocorrelations:
 
-\begin{align}
-f(x)&=\boldsymbol{\pi}\,e^{\boldsymbol{D}_0x}\boldsymbol{D}_1\mathbf{1}_n, \label{eq:map_pdf}\\
-F(x)&=1-\boldsymbol{\pi}\,e^{\boldsymbol{D}_0x}\mathbf{1}_n, \label{eq:map_cdf}\\
-\mathbb{E}[X^i]&=i!\,\boldsymbol{\pi}(-\boldsymbol{D}_0)^{-i}\mathbf{1}_n, \label{eq:map_moments}\\
-\mathbb{E}[X_0^iX_\ell^j]&=i!\,j!\,\boldsymbol{\pi}(-\boldsymbol{D}_0)^{-i}\boldsymbol{P}^{\ell}(-\boldsymbol{D}_0)^{-j}\mathbf{1}_n, \label{eq:map_joint}\\
-\rho_\ell&=\frac{\mathbb{E}[X_0X_\ell]-\mathbb{E}[X]^2}{\mathbb{E}[X^2]-\mathbb{E}[X]^2}. \label{eq:map_acf}
-\end{align}
+\begin{alignat}{2}
+&f(x)&&=\boldsymbol{\pi}\,e^{\boldsymbol{D}_0x}\boldsymbol{D}_1\mathbf{1}_n, \label{eq:map_pdf}\\
+&F(x)&&=1-\boldsymbol{\pi}\,e^{\boldsymbol{D}_0x}\mathbf{1}_n, \label{eq:map_cdf}\\
+&\mathbb{E}[X^i]&&=i!\,\boldsymbol{\pi}(-\boldsymbol{D}_0)^{-i}\mathbf{1}_n, \label{eq:map_moments}\\
+&\mathbb{E}[X_0^iX_\ell^j]&&=i!\,j!\,\boldsymbol{\pi}(-\boldsymbol{D}_0)^{-i}\boldsymbol{P}^{\ell}(-\boldsymbol{D}_0)^{-j}\mathbf{1}_n, \label{eq:map_joint}\\
+&\rho_\ell&&=\frac{\mathbb{E}[X_0X_\ell]-\mathbb{E}[X]^2}{\mathbb{E}[X^2]-\mathbb{E}[X]^2}. \label{eq:map_acf}
+\end{alignat}
 
 \end{corollary}
 
@@ -144,7 +144,7 @@ $f(x_p)$ and correlation-sum targets $S(K_q)$, we minimize
   \mathcal{L}(\theta) \;=\; \frac{1}{|\mathcal{T}|}\sum_{t\in\mathcal{T}}
       \left(w_t\,\frac{m_t(\theta)-m_t}{m_t}\right)^{\!2}
   \;+\; \sum_{p} u_p\big(f_\theta(x_p)-f(x_p)\big)^2
-  \;+\; \sum_{q} v_q\big(S_\theta(K_q)-S(K_q)\big)^2 .
+  \;+\; \sum_{q} v_q\big(S_\theta(K_q)-S(K_q)\big)^2 
 \end{equation}
 Moments are compared in relative error, since their magnitudes span many orders. All terms are computed
 from~\eqref{eq:moments}--\eqref{eq:corrsum} with automatic differentiation, in double precision on a GPU.
