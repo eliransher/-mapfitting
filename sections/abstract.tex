@@ -4,8 +4,8 @@ exact departure process of a MAP/PH/1 station as a Markovian arrival process (MA
 station, so existing methods replace it by low-order models that match only a few statistics, or by truncations that
 grow along the network. We propose a decomposition that keeps the exact statistics at a fixed size: at each station
 we compute the exact marginal moments, joint moments at several lags and correlation sums of the departure process,
-and fit a MAP of a given order to all of them, through a constraint-free parametrization of MAPs and a
-population-based gradient search on a GPU. In tandem, chain and feedforward networks, $50$-phase MAPs replace exact
+and fit a MAP of a given order to all of them, through a novel constraint-free parametrization of MAPs and a
+population-based gradient search. %on a GPU. In tandem, chain and feedforward networks, $50$-phase MAPs replace exact
 departure processes of up to $75{,}000$ phases. Queue lengths stay close to simulation (median error under $2\%$ in
 the tandem, within $5\%$ at every station of four-station chains), where fixed-size renewal and low-order MAP
 approximations are off by $8$--$44\%$ in the median, and truncated departure MAPs stay accurate only by growing
@@ -16,3 +16,5 @@ on $140$ MAPs from $14$ structures it matches all $34$ target moments within $1$
 and two for the KPC-Toolbox and the method of Buchholz and Kriege, and from traces it is nearly as accurate as full
 EM model searches for MAP/PH/1 queues and, as the start of a single EM run, the most accurate at $50$K samples, at
 $2$--$3\%$ of their runtime.
+
+\HeziComment{I think the abstract should not go into so many numerical details, and maybe it would be better to shift the focus to the reduction, which is what we are unquestionably the best at.}
