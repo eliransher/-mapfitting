@@ -49,6 +49,17 @@ the true queue-length distributions ranks the methods the same way as the mean (
   \item \emph{Cold.} The same EM run as the hybrid --- same order, blocks and stopping rule --- but from \mapfit's
         own initialization. Comparing hybrid and cold isolates the value of our starting point.
 \end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/trace_hist.pdf}
+  \caption{A $50$K trace of the Erlang-modulated instance \#0: histogram of the inter-arrival times, the density
+           of our order-$50$ fit to the trace's statistics, and the true density (dashed), on linear and logarithmic
+           scales. The fit's EMD to the empirical distribution is $0.004$.}
+  \label{fig:trace-hist}
+\end{figure}
+Figure~\ref{fig:trace-hist} shows a typical fit: the fitted density follows the trace's histogram, including the
+sharp peak near zero, the shoulder and the tail.
 \paragraph{Time limit.} Every EM run is limited to $24$ hours of wall-clock time. A run that reaches the limit
 yields no model; it is counted in the method's runtime with the full $24$ hours, and the method's search continues
 with its other runs. The limit applies to every run of every EM method, with the same rule. Over the $24$
