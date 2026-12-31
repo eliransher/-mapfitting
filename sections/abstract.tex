@@ -1,20 +1,18 @@
-Feedforward queueing networks with correlated flows are analysed by decomposition: each station is solved in
-isolation, and its departure process becomes the arrival process of the next. Matrix-geometric analysis gives the
-exact departure process of a MAP/PH/1 station as a Markovian arrival process (MAP), but its order multiplies at every
-station, so existing methods replace it by low-order models that match only a few statistics, or by truncations that
-grow along the network. We propose a decomposition that keeps the exact statistics at a fixed size: at each station
-we compute the exact marginal moments, joint moments at several lags and correlation sums of the departure process,
-and fit a MAP of a given order to all of them, through a novel constraint-free parametrization of MAPs and a
-population-based gradient search. %on a GPU. In tandem, chain and feedforward networks, $50$-phase MAPs replace exact
-departure processes of up to $75{,}000$ phases. Queue lengths stay close to simulation (median error under $2\%$ in
-the tandem, within $5\%$ at every station of four-station chains), where fixed-size renewal and low-order MAP
-approximations are off by $8$--$44\%$ in the median, and truncated departure MAPs stay accurate only by growing
-tenfold per station and are still off by up to $23\%$ at the fourth station. Our server sizing misses service
-targets by at most a fraction of a percent of capacity, where the fixed-size approximations under-provision by up to
-several percent and exceed the target overflow by up to $3\times$. The fitting method is of independent interest:
-on $140$ MAPs from $14$ structures it matches all $34$ target moments within $1$--$3\%$ in $130$ cases, against one
-and two for the KPC-Toolbox and the method of Buchholz and Kriege, and from traces it is nearly as accurate as full
-EM model searches for MAP/PH/1 queues and, as the start of a single EM run, the most accurate at $50$K samples, at
-$2$--$3\%$ of their runtime.
+Matrix-geometric methods give exact queue-length distributions for single stations with correlated arrivals,
+but they do not extend to networks: the departure process of a MAP/PH/1 station is itself a Markovian arrival
+process (MAP), and its order multiplies at every station, so a feedforward network quickly exceeds any exact
+analysis. We propose a framework that makes matrix-geometric analysis of feedforward networks possible. The
+stations are analysed in topological order; at each station we compute the exact statistics of the departure
+process --- marginal moments, joint moments at several lags and correlation sums --- and replace it by a MAP of a
+small, fixed order that matches them, which then serves as the arrival process of the downstream stations. This
+reduction rests on a new fitting method: a novel constraint-free parametrization of MAPs and a population-based
+gradient search that fits a MAP of a given order to an arbitrary set of statistics. %on a GPU.
+In tandem, chain and feedforward networks with merges and splits, our framework is more accurate than every
+competing approximation of the same size --- two-moment renewal decomposition, low-order MAP and joint-moment
+fitting methods --- with queue lengths close to simulation (median error under $2\%$ against $8$--$44\%$), and it
+is the only one whose server sizing meets service targets within a fraction of a percent of capacity. Truncating
+the exact departure process is comparably accurate only by growing tenfold per station. The fitting method is also
+of independent interest: it matches statistics far more reliably than existing moment-matching methods, and when the
+statistics are estimated from traces it is competitive with EM model searches at a fraction of their cost.
 
 \HeziComment{I think the abstract should not go into so many numerical details, and maybe it would be better to shift the focus to the reduction, which is what we are unquestionably the best at.}
