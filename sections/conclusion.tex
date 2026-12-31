@@ -33,8 +33,15 @@ useful as the starting point of EM, which then reaches the accuracy of a full EM
         daily cycles. The block-I/O traces of $23$ storage volumes of the MSR Cambridge
         collection~\cite{narayanan2008writeoff}, each covering a week, behave the same way: every volume with
         regular activity is long-range dependent (Hurst parameter $0.72$--$0.84$, also within windows of $10^5$
-        requests), and the others are dominated by long idle periods. None of these traces allows a fair ranking
-        of methods, so we do not report one.
+        requests), and the others are dominated by long idle periods. Backbone packet traces of the MAWI
+        archive~\cite{cho2000mawi} (2004--2006) are the exception: in five of ten $15$-minute traces the
+        correlation sum levels off near $2$--$3$ and the trace-driven queue is stable. There, the EM fits capture
+        none of the correlation ($S(200)\le0.1$ against $1.0$ in the data) and underestimate the mean queue
+        length at load $0.9$ by $36$--$37\%$, about as much as a renewal model ($42\%$). Our fits from
+        $10^6$ inter-arrival times match the correlation sums up to lag $500$, but not the marginal, which mixes a
+        near-deterministic spike of back-to-back packets with a broad body: the moment targets stay far from met
+        at orders $25$, $50$ and $100$, and the queue is overestimated by $40$--$180\%$. None of these traces allows a
+        fair ranking of methods, so we do not report one.
   \item \emph{Model size after merges.} Our network pipeline reduces departure processes and keeps superpositions
         exact, which squares the size of the model at every merge. Reducing a merged stream directly was
         markedly less accurate (Section~\ref{sec:net-ff}); networks with many merges need a better reduction of
